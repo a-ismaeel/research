@@ -429,8 +429,8 @@
   if (disc.length) notes.push(tr(`Net profit is from continuing operations; reported profit in FY${Y[disc[0]]} differs by ${money(I.np_total[disc[0]] - I.np[disc[0]])}.`,
     `صافي الربح هنا من العمليات المستمرة. يختلف الربح المعلن لعام ${Y[disc[0]]} عنه بمقدار ${money(I.np_total[disc[0]] - I.np[disc[0]])}.`));
   const w1 = I.wacc.findIndex(v => v != null);
-  if (w1 > 0) notes.push(tr(S.wacc_all_listed ? `The industry's cost of capital and valuation are shown for ${Y[w1]} only, the first year ${nm} companies were listed.` : `The cost of capital is estimated from ${Y[w1]} only: before that, ${SOLO ? "it was not listed" : "most of the sector was not listed"}, so there is no share price to base it on.`,
-    S.wacc_all_listed ? `تظهر تكلفة رأس مال القطاع وتقييمه لعام ${Y[w1]} فقط، أول عام كانت فيه ${allAr} ${CO.length === 2 ? "مدرجتين" : "مدرجة"}.` : `تكلفة رأس المال مقدَّرة منذ ${Y[w1]} فقط: قبل ذلك ${SOLO ? "لم تكن الشركة مدرجة" : "لم يكن معظم القطاع مدرجاً"}، فلا يوجد سعر سهم يُبنى عليه التقدير.`));
+  if (w1 > 0) notes.push(tr(S.wacc_all_listed ? `The industry's cost of capital and valuation are shown ${w1 === L ? `for ${Y[w1]} only` : `from ${Y[w1]}`}, the first year ${nm} companies were listed.` : `The cost of capital is estimated from ${Y[w1]} only: before that, ${SOLO ? "it was not listed" : "most of the sector was not listed"}, so there is no share price to base it on.`,
+    S.wacc_all_listed ? `تظهر تكلفة رأس مال القطاع وتقييمه ${w1 === L ? `لعام ${Y[w1]} فقط` : `منذ ${Y[w1]}`}، أول عام كانت فيه ${allAr} ${CO.length === 2 ? "مدرجتين" : "مدرجة"}.` : `تكلفة رأس المال مقدَّرة منذ ${Y[w1]} فقط: قبل ذلك ${SOLO ? "لم تكن الشركة مدرجة" : "لم يكن معظم القطاع مدرجاً"}، فلا يوجد سعر سهم يُبنى عليه التقدير.`));
   const young = CO.filter(c => E[c.key].early.some(Boolean));
   if (young.length) notes.push(tr(listOf(young.map(c => `${c.name}'s margins start in ${Y[E[c.key].early.lastIndexOf(true) + 1]}`)) +
     `: before that its revenue was under a tenth of today's, too small for a margin to mean anything.`,
