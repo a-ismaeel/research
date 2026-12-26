@@ -82,7 +82,7 @@
   const FMT = {
     pct: F.pct, pct0: F.pct0, k: v => F.n(v / 1000, 1) + th, k1: v => F.n(v / 1000, 1),
     m: v => F.n(v / 1e6, 1) + tr("m", " مليون"), n0: v => F.int(v), b1: v => F.n(v / 1e9, 1),
-    m1: v => F.n(v / 1e6, 1), msar: v => tr("SAR " + F.n(v / 1e6, 1) + "M", F.n(v / 1e6, 1) + " مليون ريال"),
+    m1: v => F.n(v / 1e6, 1), bsar: v => money(v / 1e6), msar: v => tr("SAR " + F.n(v / 1e6, 1) + "M", F.n(v / 1e6, 1) + " مليون ريال"),
     mt: v => F.n(v / 1e6, 2) + tr("m tons", " مليون طن"), kt: v => F.n(v / 1000, 1) + tr("k tons a day", " ألف طن يومياً"),
     sar0: v => tr("SAR " + F.int(v), F.int(v) + riyal(v)), x: F.x,
   };
@@ -157,7 +157,7 @@
     ? `<div class="num">${tr("ONE COMPANY", "شركة واحدة")}</div><h2>${CO[0].name}${tr(", ", "، ")}<em>${tr("the whole listed industry", "كل القطاع المدرج")}</em></h2>
       <p>${CO[0].full}. ${tr("Listed", "أُدرجت في")} ${CO[0].listed}. ${tr("Every chart is its accounts.", "كل الرسوم من قوائمها المالية.")}</p>`
     : `${part(1)}<h2>${tr("The industry, <em>as one business</em>", "القطاع، <em>كشركة واحدة</em>")}</h2>
-      <p>${tr(`${CO.length} companies added together. No company names until Part 2.`, `${allAr} مجموعةً معاً. لا أسماء شركات قبل القسم 2.`)}</p>`;
+      <p>${tr(`${CO.length} companies added together. No company names until Part 2.`, `${allAr} ${CO.length === 2 ? "مجموعتين" : "مجموعةً"} معاً. لا أسماء شركات قبل القسم 2.`)}</p>`;
   if (SOLO) document.querySelectorAll(".tiers").forEach(n => n.remove());
   $("app").innerHTML = `
   <section class="part" id="industry">
@@ -197,7 +197,7 @@
     };
     const tiles = [
       { l: tr("Revenue", "الإيرادات"), ...amt(e.revenue[L]), dv: d(e.revenue[L], e.revenue[P]), kind: "pct" },
-      { l: "EBITDA", ...amt(e.ebitda[L]), dv: d(e.ebitda[L], e.ebitda[P]), kind: "pct" },
+      { l: "EBITDA", ...amt(e.ebitda[L]), dv: e.ebitda[P] > 0 ? d(e.ebitda[L], e.ebitda[P]) : null, kind: "pct" },
       { l: tr("Net profit", "صافي الربح"), ...amt(e.np[L]), dv: e.np[P] > 0 && e.np[L] >= 0 ? d(e.np[L], e.np[P]) : null, kind: "pct" },
       { l: tr("EBITDA margin", "هامش EBITDA"), v: F.n(e.em[L] * 100), u: "%", dv: e.em[L] - e.em[P], kind: "pts" },
       { l: tr("ROIC", "العائد على رأس المال"), v: F.n(e.roic[L] * 100), u: "%", dv: e.wacc[L] == null ? null : e.roic[L] - e.wacc[L], kind: "spread" },
@@ -205,7 +205,7 @@
     if (S.kpi && e[S.kpi.key] && e[S.kpi.key][L] != null) {
       const k = S.kpi, v = e[k.key][L];
       const [n, unit] = k.fmt === "mt" ? [F.n(v / 1e6, 2), tr("m tons", "مليون طن")] : k.fmt === "kt" ? [F.n(v / 1000, 1), tr("k t/day", "ألف طن/يوم")]
-        : k.fmt === "k" ? [F.n(v / 1000, 1), tr("k", "ألف")] : k.fmt === "m" ? [F.n(v / 1e6, 1), tr("m", "مليون")] : [F.n(v), ""];
+        : k.fmt === "k" ? [F.n(v / 1000, 1), tr("k", "ألف")] : k.fmt === "m" ? [F.n(v / 1e6, 1), tr("m", "مليون")] : k.fmt === "bsar" ? (({ v, u }) => [v, u])(amt(v / 1e6)) : [F.n(v), ""];
       tiles.push({ l: w(k.l), v: n, u: unit, dv: d(v, e[k.key][P]), kind: "pct" });
     }
     host.innerHTML = tiles.map(t => {
@@ -220,9 +220,18 @@
   const T = { // tones
     ind: { color: IND.soft, deep: IND.c, line: IND.c, dk: IND.deep, soft: IND.soft },
   };
+  // A chart whose largest amount is under SAR 1B is drawn in millions, and its
+  // caption says so. Values come in SAR millions; only sectors that ask for it.
+  function inM(id, vals) {
+    if (!S.auto_unit || Math.max(...vals.map(v => Math.abs(v || 0))) >= 1000) return false;
+    const n = $("c-" + id).parentElement.querySelector(".note");
+    if (n) n.textContent = n.textContent.replace("SAR billions", "SAR millions").replace("بمليارات", "بملايين");
+    return true;
+  }
   function revenue(id, e, t) {
-    C.bars("#c-" + id, { years: e.Y, values: e.revenue.map(v => v == null ? null : v / 1000), color: t.soft, deep: t.line, name: tr("Revenue", "الإيرادات"),
-      label: v => F.n(v, v < 10 ? 2 : 1), tip: v => tr("SAR " + F.n(v, 2) + "B", F.n(v, 2) + " مليار ريال"),
+    const m = inM(id, e.revenue);
+    C.bars("#c-" + id, { years: e.Y, values: e.revenue.map(v => v == null ? null : m ? v : v / 1000), color: t.soft, deep: t.line, name: tr("Revenue", "الإيرادات"),
+      label: v => m ? F.n(v) : F.n(v, v < 10 ? 2 : 1), tip: v => m ? money(v) : tr("SAR " + F.n(v, 2) + "B", F.n(v, 2) + " مليار ريال"),
       strips: [{ name: tr("Growth", "النمو"), values: e.g, fmt: v => F.spct(v), color: v => tone(v) }] });
   }
   function margins(id, e, t) {
@@ -236,20 +245,24 @@
       extraTip: i => e.wacc[i] == null ? [] : [{ k: tr("Spread", "الفارق"), v: F.pts(e.roic[i] - e.wacc[i]) }] });
   }
   function capex(id, e, t) {
-    C.bars("#c-" + id, { years: e.Y, values: e.capexp.map(v => v == null ? null : v / 1000), color: t.soft, deep: t.line, name: capexCfg.title,
-      label: v => F.n(v, v < 1 ? 2 : 1), tip: v => money(v * 1000),
+    const m = inM(id, e.capexp);
+    C.bars("#c-" + id, { years: e.Y, values: e.capexp.map(v => v == null ? null : m ? v : v / 1000), color: t.soft, deep: t.line, name: capexCfg.title,
+      label: v => m ? F.n(v) : F.n(v, v < 1 ? 2 : 1), tip: v => money(m ? v : v * 1000),
       strips: [{ name: tr("% of revenue", "% من الإيرادات"), values: e.capexpct, fmt: v => F.pct(v, 0), color: () => "var(--ink-2)" }] });
   }
   function fcf(id, e, t) {
-    C.grouped("#c-" + id, { years: e.Y, fmt: v => money(v), labelLast: true, label: v => F.n(v / 1000, Math.abs(v) < 1000 ? 2 : 1),
+    const m = inM(id, [...e.fcf, ...e.divs]);
+    C.grouped("#c-" + id, { years: e.Y, fmt: v => money(v), labelLast: true, label: v => m ? F.n(v) : F.n(v / 1000, Math.abs(v) < 1000 ? 2 : 1),
       series: [{ name: T1.fcf, color: t.soft, values: e.fcf }, { name: T1.dv, color: t.dk, values: e.divs }] });
     legend(id, [[t.soft, T1.fcf], [t.dk, T1.dv]]);
   }
   function op(id, e, t, o) {
     if (!o || !e[o.key] || e[o.key].every(v => v == null)) return false;
     const i0 = Math.max(0, e[o.key].findIndex(v => v != null));   // start at the first reported year
+    const m = o.fmt === "bsar" && inM(id, e[o.key].map(v => v / 1e6));
+    if (m) o = { ...o, scale: 1e-6, dp: null };
     C.bars("#c-" + id, { years: e.Y.slice(i0), values: e[o.key].slice(i0).map(v => v == null ? null : v * o.scale), color: t.soft, deep: t.line, name: o.title,
-      label: v => F.n(v, o.dp != null ? o.dp : v < 10 ? 1 : 0), tip: v => FMT[o.fmt](v / o.scale),
+      label: v => m ? F.n(v) : F.n(v, o.dp != null ? o.dp : v < 10 ? 1 : 0), tip: v => FMT[o.fmt](v / o.scale),
       strips: o.strip && e[o.strip.key] ? [{ name: o.strip.name, values: e[o.strip.key].slice(i0), fmt: v => FMT[o.strip.fmt](v), color: () => "var(--ink-2)" }] : [] });
     return true;
   }
@@ -258,11 +271,11 @@
     const ok = e.Y.map((_, i) => parts.every(([k]) => e[k] && e[k][i] != null));
     const yrs = e.Y.filter((_, i) => ok[i]);
     if (yrs.length < 2) return null;
-    const tones = [t.dk, t.line, t.soft];
+    const tones = [t.dk, t.line, t.soft, "#c3ccce"];
     C.stack("#c-" + id, { years: yrs, percent: true,
-      series: parts.map(([k, n], j) => ({ name: n, color: tones[j % 3], values: e[k].filter((_, i) => ok[i]) })),
+      series: parts.map(([k, n], j) => ({ name: n, color: tones[j % 4], values: e[k].filter((_, i) => ok[i]) })),
       label: (v, s) => F.n(s * 100, 0), tip: (v, s) => F.pct(s, 0) + " · " + money(v) });
-    legend(id, parts.map(([k, n], j) => [tones[j % 3], n]));
+    legend(id, parts.map(([k, n], j) => [tones[j % 4], n]));
     const i0 = ok.indexOf(true), sh = (k, i) => e[k][i] / parts.reduce((a, [kk]) => a + nz(e[kk][i]), 0);
     return { i0, sh };
   }
@@ -276,10 +289,11 @@
   kpis($("ind-kpis"), I);
   const gs = I.g.slice(1).filter(v => v != null);
   const gAvg = gs.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, gs.length - 1);
+  const P1 = L - 1;
   const pace = I.g[L] > gAvg + 0.01 ? 1 : I.g[L] < gAvg - 0.01 ? -1 : 0;
   $("f-rev").innerHTML = tr(`Revenue has compounded <b>${F.pct(cagr(I.revenue))}</b> a year since ${Y[0]}. ` +
-    `${Y[L]} growth of ${F.pct(I.g[L])} was ${["slower than", "in line with", "faster than"][pace + 1]} the ${F.pct(gAvg, 0)} average of the years before.`,
-    `نمت الإيرادات بمعدل سنوي مركب قدره <b>${F.pct(cagr(I.revenue))}</b> منذ ${Y[0]}. بلغ النمو ${F.pct(I.g[L])} في ${Y[L]}، وهو ${["أبطأ من", "قريب من", "أسرع من"][pace + 1]} متوسط الأعوام السابقة البالغ ${F.pct(gAvg, 0)}.`);
+    `${Y[L]} growth of ${F.pct(I.g[L])} was ${["slower than", "in line with", "faster than"][pace + 1]} the ${gs.length === 2 ? `${F.pct(gAvg, 0)} of ${Y[P1]}` : `${F.pct(gAvg, 0)} average of the years before`}.`,
+    `نمت الإيرادات بمعدل سنوي مركب قدره <b>${F.pct(cagr(I.revenue))}</b> منذ ${Y[0]}. بلغ النمو ${F.pct(I.g[L])} في ${Y[L]}، وهو ${["أبطأ من", "قريب من", "أسرع من"][pace + 1]} ${gs.length === 2 ? `نمو ${Y[P1]} البالغ` : "متوسط الأعوام السابقة البالغ"} ${F.pct(gAvg, 0)}.`);
   revenue("rev", I, T.ind);
 
   const emD = I.em[L] - I.em[0];
@@ -391,10 +405,10 @@
 
   if (hasVal) {
     const v0 = I.ev_ebitda.findIndex(v => v != null);
-    $("f-val").innerHTML = tr(`<b>${F.x(I.ev_ebitda[L])}</b> EBITDA and ${F.x(I.pe[L])} earnings at the ${Y[L]} close` +
-      (v0 < L ? `, against ${F.x(I.ev_ebitda[v0])} EBITDA in ${Y[v0]}, the first year ${nm} were listed.` : "."),
-      `<b>${F.x(I.ev_ebitda[L])}</b> من EBITDA و${F.x(I.pe[L])} من الأرباح عند إغلاق ${Y[L]}` +
-      (v0 < L ? `، مقابل ${F.x(I.ev_ebitda[v0])} من EBITDA في ${Y[v0]}${v0 > 0 ? `، أول عام كانت فيه ${allAr} مدرجة` : ""}.` : "."));
+    $("f-val").innerHTML = tr(`<b>${F.x(I.ev_ebitda[L])}</b> EBITDA${I.pe[L] == null ? "" : ` and ${F.x(I.pe[L])} earnings`} at the ${Y[L]} close` +
+      (v0 < L ? `, against ${F.x(I.ev_ebitda[v0])} EBITDA in ${Y[v0]}${CO.some(c => c.listedYear >= Y[0]) ? `, the first year ${nm} were listed` : ""}.` : "."),
+      `<b>${F.x(I.ev_ebitda[L])}</b> من EBITDA${I.pe[L] == null ? "" : ` و${F.x(I.pe[L])} من الأرباح`} عند إغلاق ${Y[L]}` +
+      (v0 < L ? `، مقابل ${F.x(I.ev_ebitda[v0])} من EBITDA في ${Y[v0]}${v0 > 0 ? `، أول عام كانت فيه ${allAr} ${CO.length === 2 ? "مدرجتين" : "مدرجة"}` : ""}.` : "."));
     valuation("val", I, T.ind);
   }
 
@@ -402,7 +416,7 @@
   const notes = [];
   if (S.dropped.length && !SOLO) notes.push(tr(`Industry figures start in ${Y[0]}, the first year ${nm} companies report, so a company joining the cohort never shows up as growth.` +
       (S.history ? ` Longer company histories are in Part 3.` : ""),
-    `تبدأ أرقام القطاع في ${Y[0]}، أول عام تتوفر فيه أرقام ${allAr}، حتى لا يظهر انضمام شركة جديدة كأنه نمو.` + (S.history ? ` التاريخ الأطول لكل شركة موجود في القسم 3.` : "")));
+    `تبدأ أرقام القطاع في ${Y[0]}، أول عام تتوفر فيه أرقام ${CO.length === 2 ? "الشركتين" : allAr}، حتى لا يظهر انضمام شركة جديدة كأنه نمو.` + (S.history ? ` التاريخ الأطول لكل شركة موجود في القسم 3.` : "")));
   const late = CO.filter(c => c.listedYear > Y[0]);
   if (SOLO && late.length) notes.push(tr(`${CO[0].name} listed in ${CO[0].listed}, so there is no market value or price multiple before ${CO[0].listedYear}.`,
     `أُدرجت ${CO[0].name} في ${CO[0].listed}، لذلك لا توجد قيمة سوقية ولا مكررات قبل ${CO[0].listedYear}.`));
@@ -415,8 +429,8 @@
   if (disc.length) notes.push(tr(`Net profit is from continuing operations; reported profit in FY${Y[disc[0]]} differs by ${money(I.np_total[disc[0]] - I.np[disc[0]])}.`,
     `صافي الربح هنا من العمليات المستمرة. يختلف الربح المعلن لعام ${Y[disc[0]]} عنه بمقدار ${money(I.np_total[disc[0]] - I.np[disc[0]])}.`));
   const w1 = I.wacc.findIndex(v => v != null);
-  if (w1 > 0) notes.push(tr(`The cost of capital is estimated from ${Y[w1]} only: before that, ${SOLO ? "it was not listed" : "most of the sector was not listed"}, so there is no share price to base it on.`,
-    `تكلفة رأس المال مقدَّرة منذ ${Y[w1]} فقط: قبل ذلك ${SOLO ? "لم تكن الشركة مدرجة" : "لم يكن معظم القطاع مدرجاً"}، فلا يوجد سعر سهم يُبنى عليه التقدير.`));
+  if (w1 > 0) notes.push(tr(S.wacc_all_listed ? `The industry's cost of capital and valuation are shown for ${Y[w1]} only, the first year ${nm} companies were listed.` : `The cost of capital is estimated from ${Y[w1]} only: before that, ${SOLO ? "it was not listed" : "most of the sector was not listed"}, so there is no share price to base it on.`,
+    S.wacc_all_listed ? `تظهر تكلفة رأس مال القطاع وتقييمه لعام ${Y[w1]} فقط، أول عام كانت فيه ${allAr} ${CO.length === 2 ? "مدرجتين" : "مدرجة"}.` : `تكلفة رأس المال مقدَّرة منذ ${Y[w1]} فقط: قبل ذلك ${SOLO ? "لم تكن الشركة مدرجة" : "لم يكن معظم القطاع مدرجاً"}، فلا يوجد سعر سهم يُبنى عليه التقدير.`));
   const young = CO.filter(c => E[c.key].early.some(Boolean));
   if (young.length) notes.push(tr(listOf(young.map(c => `${c.name}'s margins start in ${Y[E[c.key].early.lastIndexOf(true) + 1]}`)) +
     `: before that its revenue was under a tenth of today's, too small for a margin to mean anything.`,
@@ -431,13 +445,14 @@
   const good = [], bad = [];
   const held = I.g[L] >= gAvg - 0.01;
   (held ? good : bad).push([held ? tr("Growth held up", "النمو حافظ على وتيرته") : tr("Growth slowed", "النمو تباطأ"),
-    tr(`Revenue grew ${F.pct(I.g[L])} in ${Y[L]}, against an average of ${F.pct(gAvg, 0)} before it.`, `نمت الإيرادات ${F.pct(I.g[L])} في ${Y[L]}، مقابل متوسط قدره ${F.pct(gAvg, 0)} قبله.`)]);
+    tr(`Revenue grew ${F.pct(I.g[L])} in ${Y[L]}, against ${gs.length === 2 ? `${F.pct(gAvg, 0)} the year before` : `an average of ${F.pct(gAvg, 0)} before it`}.`, `نمت الإيرادات ${F.pct(I.g[L])} في ${Y[L]}، مقابل ${gs.length === 2 ? `${F.pct(gAvg, 0)} في العام السابق` : `متوسط قدره ${F.pct(gAvg, 0)} قبله`}.`)]);
   (spread[L] > 0 ? good : bad).push(spread[L] > 0
     ? [tr("Earns above its cost", "عائد أعلى من التكلفة"), tr(`ROIC of ${F.pct(I.roic[L])} beats the cost of capital of ${F.pct(I.wacc[L])} by ${F.n(spread[L] * 100)} points.`, `يتجاوز العائد البالغ ${F.pct(I.roic[L])} تكلفة رأس المال البالغة ${F.pct(I.wacc[L])} بمقدار ${F.n(spread[L] * 100)} نقطة.`)]
     : [tr("Earns below its cost", "عائد أدنى من التكلفة"), tr(`ROIC of ${F.pct(I.roic[L])} falls short of the cost of capital of ${F.pct(I.wacc[L])}.`, `العائد البالغ ${F.pct(I.roic[L])} أدنى من تكلفة رأس المال البالغة ${F.pct(I.wacc[L])}.`)]);
   if (spread[0] != null && Math.abs(spread[L] - spread[0]) > 0.01) {
     const up = spread[L] > spread[0];
-    (up ? good : bad).push([up ? tr("The spread widened", "الفارق اتسع") : tr("The spread narrowed", "الفارق ضاق"),
+    (up ? good : bad).push([spread[0] < 0 && spread[L] < 0 ? (up ? tr("Closer to covering its cost", "أقرب إلى تغطية التكلفة") : tr("Further below its cost", "ابتعد أكثر عن تغطية التكلفة"))
+      : up ? tr("The spread widened", "الفارق اتسع") : tr("The spread narrowed", "الفارق ضاق"),
       tr(`ROIC less WACC went from ${F.pts(spread[0])} in ${Y[0]} to ${F.pts(spread[L])}.`, `انتقل الفارق بين العائد والتكلفة من ${F.pts(spread[0])} في ${Y[0]} إلى ${F.pts(spread[L])}.`)]);
   }
   if (Math.abs(emD) > 0.01)
@@ -485,7 +500,7 @@
     `${CO[rMv].name} moved most since ${Y[0]}, from ${F.pct(E[CO[rMv].key].roic[0])}.`,
     `أعلى عائد لدى ${CO[rTop].name} عند <b>${F.pct(rL[rTop])}</b>، والأدنى لدى ${CO[rBot].name} عند ${F.pct(rL[rBot])}. ` +
     `أكبر تغير منذ ${Y[0]} كان لدى ${CO[rMv].name}، من ${F.pct(E[CO[rMv].key].roic[0])} إلى ${F.pct(rL[rMv])}.`);
-  C.lines("#c-roicco", { years: Y, fmt: F.pct, axisFmt: F.pct0, min: 0,
+  C.lines("#c-roicco", { years: Y, fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...CO.flatMap(c => E[c.key].roic).filter(v => v != null)),
     series: [...CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].roic })), { name: T1.ind, color: "#6f878c", values: I.roic, dash: "5 4", width: 1.75 }] });
 
   const items = CO.map(c => ({ name: c.name, color: c.c, a: E[c.key].roic[L], b: E[c.key].wacc[L] }));
@@ -494,7 +509,7 @@
   const ab = est.filter(it => it.a >= it.b), be = est.filter(it => it.a < it.b);
   const wide1 = est.length ? est[best(est.map(i => i.a - i.b))] : null;
   $("f-db").innerHTML = tr((!be.length ? `${noB.length ? listOf(est.map(i => i.name)) : `All ${num(CO.length)}`} earn above their cost of capital. ${wide1.name} has the widest spread, <b>${F.pts(wide1.a - wide1.b)}</b>.`
-    : !ab.length ? `None of the ${num(est.length)} earns its cost of capital.`
+    : !ab.length ? `${est.length === 2 ? "Neither company" : `None of the ${num(est.length)}`} earns its cost of capital.`
     : `${listOf(ab.map(i => i.name))} earn${ab.length === 1 ? "s" : ""} above ${ab.length === 1 ? "its" : "their"} cost of capital; <b>${listOf(be.map(i => i.name))}</b> ${be.length === 1 ? "does" : "do"} not.`) +
     (noB.length ? ` ${listOf(noB.map(i => i.name))} ${noB.length === 1 ? "has" : "have"} not been listed long enough to estimate one.` : ""),
     (!be.length ? `تحقق ${noB.length ? listOf(est.map(i => i.name)) : allAr} عائداً أعلى من تكلفة رأس المال. الفارق الأوسع لدى ${wide1.name}: <b>${F.pts(wide1.a - wide1.b)}</b>.`
@@ -520,12 +535,14 @@
       (none.length ? ` ${listOf(none)} ${none.length > 1 ? "do" : "does"} not disclose it.` : ""),
       `الأعلى ${CO[t].name} عند <b>${f(vL[t])}</b>، والأدنى ${CO[b].name} عند ${f(vL[b])}.` + (none.length ? ` لا تفصح ${listOf(none)} عن هذا الرقم.` : ""));
     // A dot marks each year for a company with a single year to show.
-    C.lines("#c-cl", { years: Y, fmt: f, axisFmt: LINE.fmt.startsWith("pct") ? F.pct0 : LINE.fmt === "msar" ? v => F.n(v / 1e6, 0) + tr("M", "") : v => F.n(v / 1000, 0) + tr("k", ""), min: 0,
+    C.lines("#c-cl", { years: Y, fmt: f, axisFmt: LINE.fmt.startsWith("pct") ? F.pct0 : LINE.fmt === "n0" ? F.int : LINE.fmt === "msar" ? v => F.n(v / 1e6, 0) + tr("M", "") : v => F.n(v / 1000, 0) + tr("k", ""), min: 0,
       series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key][k] || [] })) });
   }
 
   const evL = last("ev_ebitda"), vT = best(evL), vB = best(evL, -1);
-  $("f-evco").innerHTML = tr(`${CO[vT].name} trades at the highest multiple, <b>${F.x(evL[vT])}</b> EBITDA; ${CO[vB].name} the lowest, ${F.x(evL[vB])}.`,
+  const priced = evL.filter(v => v != null).length;
+  $("f-evco").innerHTML = priced === 1 && CO.length === 2 ? tr(`${CO[vT].name} trades at <b>${F.x(evL[vT])}</b> EBITDA. ${CO[1 - vT].name}'s EBITDA is negative, so it has no multiple.`,
+    `تُقيَّم ${CO[vT].name} عند <b>${F.x(evL[vT])}</b> من EBITDA. أما ${CO[1 - vT].name} فقيمة EBITDA لديها سالبة، فلا مكرر لها.`) : tr(`${CO[vT].name} trades at the highest multiple, <b>${F.x(evL[vT])}</b> EBITDA; ${CO[vB].name} the lowest, ${F.x(evL[vB])}.`,
     `أعلى مكرر لدى ${CO[vT].name} عند <b>${F.x(evL[vT])}</b> من EBITDA، والأدنى لدى ${CO[vB].name} عند ${F.x(evL[vB])}.`);
   C.lines("#c-evco", { years: Y, fmt: F.x, axisFmt: v => F.n(v, v % 1 ? 1 : 0) + "x", min: 0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].ev_ebitda })) });
 
@@ -534,7 +551,7 @@
   const parts = [];
   const cov = pays.filter(p => p.f > 0 && p.d > 0 && p.d <= p.f);
   if (AR) {
-    if (negF.length) parts.push(`دفعت ${listOf(negF.map(p => p.c.name))} توزيعات رغم أن تدفقها النقدي الحر سالب`);
+    if (negF.length) parts.push(`دفعت ${listOf(negF.map(p => p.c.name))} توزيعات رغم أن ${CO.length === 2 && negF.length === 2 ? "تدفقهما" : "تدفقها"} النقدي الحر سالب`);
     if (over.length) parts.push(`دفعت ${listOf(over.map(p => p.c.name))} توزيعات تفوق تدفقها النقدي الحر`);
     if (none.length) parts.push(`لم تدفع ${listOf(none.map(p => p.c.name))} أي توزيعات`);
     if (cov.length) parts.push(`نسبة التوزيعات من التدفق النقدي الحر: ${cov.map(p => `${p.c.name} ${F.pct(p.d / p.f, 0)}`).join("، ")}`);
@@ -617,8 +634,8 @@
     $("f-ccx").innerHTML = tr(`<b>${money(e.capexp[L])}</b> in ${Y[L]}, ${F.pct(e.capexpct[L])} of revenue. The industry spent ${F.pct(I.capexpct[IL])}.`,
       `<b>${money(e.capexp[L])}</b> في ${Y[L]}، أي ${F.pct(e.capexpct[L])} من الإيرادات. أنفق القطاع ${F.pct(I.capexpct[IL])}.`);
     capex("ccx", e, t);
-    $("f-cval").innerHTML = e.ev_ebitda[L] == null ? tr("Not listed long enough to show.", "لم يمضِ على الإدراج وقت كافٍ لعرض التقييم.") :
-      tr(`<b>${F.x(e.ev_ebitda[L])}</b> EBITDA and ${F.x(e.pe[L])} earnings at the ${Y[L]} close.`, `<b>${F.x(e.ev_ebitda[L])}</b> من EBITDA و${F.x(e.pe[L])} من الأرباح عند إغلاق ${Y[L]}.`) +
+    $("f-cval").innerHTML = e.ev_ebitda[L] == null && e.ebitda[L] <= 0 ? tr(`EBITDA was negative in ${Y[L]}, so there is no EV / EBITDA multiple.`, `كانت EBITDA سالبة في ${Y[L]}، فلا يوجد مكرر لقيمة المنشأة إلى EBITDA.`) + (e.pe[L] != null ? tr(` The shares traded at <b>${F.x(e.pe[L])}</b> earnings.`, ` تداول السهم عند <b>${F.x(e.pe[L])}</b> من الأرباح.`) : "") : e.ev_ebitda[L] == null ? tr("Not listed long enough to show.", "لم يمضِ على الإدراج وقت كافٍ لعرض التقييم.") :
+      tr(`<b>${F.x(e.ev_ebitda[L])}</b> EBITDA${e.pe[L] == null ? "" : ` and ${F.x(e.pe[L])} earnings`} at the ${Y[L]} close.${e.pe[L] == null && e.np[L] <= 0 ? " There is no P/E in a loss-making year." : ""}`, `<b>${F.x(e.ev_ebitda[L])}</b> من EBITDA${e.pe[L] == null ? "" : ` و${F.x(e.pe[L])} من الأرباح`} عند إغلاق ${Y[L]}.${e.pe[L] == null && e.np[L] <= 0 ? " لا يوجد مكرر ربحية في عام خسارة." : ""}`) +
       (I.ev_ebitda[IL] != null ? tr(` The industry trades at ${F.x(I.ev_ebitda[IL])} EBITDA.`, ` يُقيَّم القطاع عند ${F.x(I.ev_ebitda[IL])} من EBITDA.`) : "");
     valuation("cval", e, t);
   }

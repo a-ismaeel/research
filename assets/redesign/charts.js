@@ -177,7 +177,8 @@
         strips.forEach((s, k) => {
           const sv = s.values[i];
           if (sv == null) return;
-          el("text", { x: cx, y: H - pb + 36 + k * 18, "text-anchor": "middle", class: "st", style: `fill:${s.color ? s.color(sv) : "var(--ink-2)"}${bw < 44 ? ";font-size:9.5px" : ""}` }, svg, s.fmt(sv));
+          const st = el("text", { x: cx, y: H - pb + 36 + k * 18, "text-anchor": "middle", class: "st", style: `fill:${s.color ? s.color(sv) : "var(--ink-2)"}${bw < 44 ? ";font-size:9.5px" : ""}` }, svg, s.fmt(sv));
+          if (st.getComputedTextLength() > bw - 1) st.style.fontSize = "8.5px";
         });
         const hit = el("rect", { x: pl + bw * i, y: pt - 10, width: bw, height: H - pt - pb + 10, class: "hit" }, svg);
         hit.addEventListener("mousemove", ev => {
@@ -417,7 +418,7 @@
       const nameW = Math.max(...o.items.map(it => { const t = el("text", { class: "lb" }, svg, it.name), n = t.getComputedTextLength(); t.remove(); return n; }));
       const pl = Math.max(76, Math.ceil(nameW) + 14);
       const all = o.items.flatMap(it => [it.a, it.b]).filter(v => v != null);
-      const max = niceMax(Math.max(...all) * 1.1), min = 0;
+      const lo = Math.min(...all), max = niceMax(Math.max(...all) * 1.1), min = lo < 0 ? -niceMax(-lo * 1.1) : 0;
       const x = v => pl + (W - pl - pr) * (v - min) / (max - min);
       ticks(min, max, 4).forEach(t => {
         el("line", { x1: x(t), x2: x(t), y1: pt - 6, y2: H - 12, class: "gl" }, svg);
