@@ -108,7 +108,7 @@ a{color:inherit}
 .tier.on{background:var(--card);border-color:var(--rule);color:var(--ink)}
 .tier.on .k{background:var(--ind-deep);color:#fff}
 .tier small{font-weight:500;color:var(--ink-3)}
-@media (max-width:640px){.tier small{display:none}}
+@media (max-width:820px){.tier small{display:none}}
 
 .part{padding:44px 0 10px}
 .parth{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
@@ -121,7 +121,7 @@ a{color:inherit}
 .subh em{font-style:normal;color:var(--ind)}
 .subp{margin:0 0 14px;color:var(--ink-2);font-size:14px}
 
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:14px}
 @media (max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .kpi{background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--ind);border-radius:8px;padding:12px 14px 12px}
@@ -140,6 +140,12 @@ a{color:inherit}
 .card .find{font-size:14px;color:var(--ink-2);margin:3px 0 10px;line-height:1.45}
 .card .find b{color:var(--ink)}
 .card .note{font-size:12.5px;color:var(--ink-3);text-align:center;margin:6px 0 0;line-height:1.45}
+/* Commentary box: same card, same row height as the chart to its left */
+.say h4{font-size:16px;margin:0 0 6px;letter-spacing:-.01em;line-height:inherit}
+.say p{font-size:14px;line-height:1.5;color:var(--ink-2);margin:0 0 9px}
+.say p:last-child{margin-bottom:0}
+@media (min-width:1060px){.say p{font-size:15px;line-height:1.55;margin-bottom:11px}}
+[hidden]{display:none!important}
 .chart{position:relative;width:100%;margin-top:auto}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-top:6px}
@@ -170,13 +176,13 @@ svg.dim .mk.hl{opacity:1}
 .tip .tr b{font-weight:700}
 
 /* Small multiples scoreboard */
-.board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 @media (max-width:1000px){.board{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:480px){.board{grid-template-columns:1fr}}
 .mini{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px 10px}
 .mini h4{font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
 .mini .row{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px;font-size:13px;margin:5px 0}
-.mini .row .nm{color:var(--ink-2)}
+.mini .row .nm{color:var(--ink-2);white-space:nowrap}
 .mini .row .bar{height:10px;background:var(--paper-2);border-radius:3px;position:relative;overflow:hidden}
 .mini .row .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
 .mini .row b{font-weight:750;min-width:52px;text-align:right}
@@ -226,3 +232,64 @@ svg.dim .mk.hl{opacity:1}
 .foot p{margin:0 0 10px;max-width:90ch;line-height:1.55}
 .foot a{color:var(--ink-2)}
 .foot .fnav{display:flex;gap:14px;flex-wrap:wrap;font-weight:600}
+
+/* One scale per scoreboard card: every row shares the same three columns */
+@supports (grid-template-columns:subgrid){
+  .mini{display:grid;grid-template-columns:minmax(62px,auto) minmax(24px,1fr) auto;column-gap:8px;align-content:start}
+  .mini>*{grid-column:1/-1}
+  .mini .row{grid-template-columns:subgrid}
+}
+
+/* Keyboard focus, wrapping, selection */
+:is(a,button,input):focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+:is(.tier,.cotab,.lang,.btn):focus-visible{border-radius:999px}
+.tier:focus-visible{outline-offset:-2px}
+::selection{background:var(--brand);color:#fff}
+h1,h2,h3,h4{text-wrap:balance}
+p{text-wrap:pretty}
+.cotab:hover{border-color:var(--c);color:var(--ink)}
+@media (max-width:640px){
+  .tiers .wrap{gap:2px;justify-content:space-between}
+  .tier{gap:6px;padding:9px 10px 9px 7px;font-size:13px}
+  .tier .k{width:22px;height:22px;font-size:12px}
+  .cotab{min-height:44px}
+}
+@media (max-width:480px){
+  .tiers .wrap{padding-left:10px;padding-right:10px}
+  .tier{gap:5px;padding:9px 10px;min-height:40px}
+  .tier .k,.tier.on .k{width:auto;height:auto;background:none;color:var(--ink-3)}
+  .tier.on .k{color:var(--ind)}
+}
+
+/* Language switch */
+.mastr{display:flex;align-items:center;gap:18px}
+.lang{font-size:14px;font-weight:650;text-decoration:none;color:var(--brand);border:1px solid var(--rule);border-radius:999px;
+  padding:5px 14px;line-height:1.5;white-space:nowrap}
+@media (max-width:640px){.lang{padding:9px 16px}}
+.lang:hover{border-color:var(--brand)}
+.lang[lang="ar"]{font-family:var(--arabic)}
+
+/* Arabic pages. The layout mirrors; charts keep their left-to-right time
+   axis. Arabic is a joined script, so no letter spacing and no capitals. */
+:root{--arabic:"IBM Plex Sans Arabic","Segoe UI","Geeza Pro","SF Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+[lang="ar"]{--ui:"Archivo","IBM Plex Sans Arabic","Segoe UI","Geeza Pro","SF Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+html[lang="ar"] body{line-height:1.7}
+html[lang="ar"] *{letter-spacing:0!important;text-transform:none!important}
+html[lang="ar"] [dir="ltr"].word{letter-spacing:-.02em!important}
+html[lang="ar"] .chart svg{direction:ltr}
+html[lang="ar"] :is(.hero h1,.parth h2,.cohead h3){line-height:1.35}
+html[lang="ar"] .card .find,html[lang="ar"] .card .note{line-height:1.65}
+html[lang="ar"] .say p{line-height:1.7}
+html[lang="ar"] .kpi .l,html[lang="ar"] .mini h4{font-size:13px}
+html[lang="ar"] .kpi .v{line-height:1.3}
+html[lang="ar"] .kpi .v small{margin:0 4px 0 0}
+html[lang="ar"] .tier{padding:8px 8px 8px 14px}
+@media (max-width:640px){html[lang="ar"] .tier{padding:7px 7px 7px 10px}}
+@media (max-width:480px){html[lang="ar"] .tier{padding:7px 10px}}
+html[lang="ar"] .tip .tr i{margin:0 0 0 6px}
+html[lang="ar"] .mini .row{grid-template-columns:78px 1fr auto}
+@supports (grid-template-columns:subgrid){html[lang="ar"] .mini{grid-template-columns:minmax(78px,auto) minmax(24px,1fr) auto}html[lang="ar"] .mini .row{grid-template-columns:subgrid}}
+html[lang="ar"] .mini .row .bar i{left:auto;right:0}
+html[lang="ar"] .mini .row b{text-align:left}
+html[lang="ar"] .take{padding:12px 0 6px 18px;margin:0 0 0 14px}
+html[lang="ar"] .take p,html[lang="ar"] .know{line-height:1.8}

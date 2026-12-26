@@ -5,30 +5,41 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const MINUS = "-";
+  // On an Arabic page: Arabic words around Western digits. Each figure is
+  // isolated so its sign and percent mark stay on the correct side.
+  const AR = document.documentElement.lang === "ar";
+  const iso = s => AR ? "\u2066" + s + "\u2069" : s;
+  const NA = AR ? "غير متاح" : "n/a";
+  const PTS = AR ? " نقطة" : " pts";
+  const unit = (en, one, few, v) => {          // 108 مليارات, 275 مليار, 19.6 مليار
+    if (!AR) return en;
+    const a = Math.abs(v), k = Math.round(a) % 100;
+    return " " + (a >= 100 && k >= 3 && k <= 10 ? few : one);
+  };
 
   // ---------- number formats (site policy: B / M, plain hyphen) ----------
   const F = {
     n(v, dp) {
-      if (v == null || isNaN(v)) return "n/a";
+      if (v == null || isNaN(v)) return NA;
       if (dp == null) dp = Math.abs(v) >= 100 ? 0 : 1;
       const s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
-      return (v < 0 ? MINUS : "") + s;
+      return iso((v < 0 ? MINUS : "") + s);
     },
     // input SAR millions
     sar(m) {
-      if (m == null) return "n/a";
+      if (m == null) return NA;
       const a = Math.abs(m);
-      if (a >= 1000) return F.n(m / 1000) + "B";
-      return F.n(m) + "M";
+      if (a >= 1000) return F.n(m / 1000) + unit("B", "مليار", "مليارات", m / 1000);
+      return F.n(m) + unit("M", "مليون", "ملايين", m);
     },
-    sarFull(m) { return "SAR " + F.sar(m); },
+    sarFull(m) { return AR ? F.sar(m) + " ريال" : "SAR " + F.sar(m); },
     b(m) { return F.n(m / 1000); },           // SAR billions, no unit
-    pct(v, dp = 1) { return v == null ? "n/a" : F.n(v * 100, dp) + "%"; },
+    pct(v, dp = 1) { return v == null ? NA : iso(F.n(v * 100, dp) + "%"); },
     pct0(v) { return F.pct(v, 0); },
-    spct(v, dp = 1) { if (v == null) return "n/a"; const r = +(v * 100).toFixed(dp); return r === 0 ? F.n(0, dp) + "%" : (r > 0 ? "+" : "") + F.n(r, dp) + "%"; },
-    pts(d, dp = 1) { const r = +(d * 100).toFixed(dp); return r === 0 ? F.n(0, dp) + " pts" : (r > 0 ? "+" : "") + F.n(r, dp) + " pts"; },
-    x(v) { return v == null ? "n/a" : F.n(v, 1) + "x"; },
-    m(v) { return F.n(v / 1e6, 1) + "m"; },    // counts in millions
+    spct(v, dp = 1) { if (v == null) return NA; const r = +(v * 100).toFixed(dp); return iso(r === 0 ? F.n(0, dp) + "%" : (r > 0 ? "+" : "") + F.n(r, dp) + "%"); },
+    pts(d, dp = 1) { const r = +(d * 100).toFixed(dp); return iso(r === 0 ? F.n(0, dp) : (r > 0 ? "+" : "") + F.n(r, dp)) + PTS; },
+    x(v) { return v == null ? NA : iso(F.n(v, 1) + "x"); },
+    m(v) { return F.n(v / 1e6, 1) + (AR ? " مليون" : "m"); },    // counts in millions
     k(v) { return v >= 1000 ? F.n(v / 1000, 1) + "k" : F.n(v, 0); },
     int(v) { return F.n(v, 0); },
   };
@@ -61,9 +72,23 @@
   function el(tag, attrs, parent, text) {
     const n = document.createElementNS(NS, tag);
     for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
-    if (text != null) n.textContent = text;
+    // Arabic words inside the left-to-right drawing keep their own reading order.
+    if (text != null) n.textContent = AR && /[\u0600-\u06ff]/.test(text) ? "\u2067" + text + "\u2069" : text;
     if (parent) parent.appendChild(n);
     return n;
+  }
+  // Figures printed on a fill: white, or ink where white would fade out.
+  const lum = {};
+  function onFill(color) {
+    if (!(color in lum)) {
+      const probe = document.createElement("i");
+      probe.style.color = color; document.body.appendChild(probe);
+      const c = (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3)
+        .map(v => v / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+      probe.remove();
+      lum[color] = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+    return 1.05 / (lum[color] + 0.05) >= 3 ? "lb in" : "lb";
   }
   // Bar with 4px rounded data end, square at the baseline.
   function barPath(x, y0, w, y1, r = 4) {
@@ -112,7 +137,7 @@
   });
 
   function svgRoot(node, W, H, label) {
-    const s = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": label || "" }, node);
+    const s = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": label || node.closest(".card")?.querySelector("h3")?.textContent || "" }, node);
     s.addEventListener("mouseleave", () => { hideTip(); s.classList.remove("dim"); s.querySelectorAll(".hl").forEach(n => n.classList.remove("hl")); });
     return s;
   }
@@ -152,12 +177,12 @@
         strips.forEach((s, k) => {
           const sv = s.values[i];
           if (sv == null) return;
-          el("text", { x: cx, y: H - pb + 36 + k * 18, "text-anchor": "middle", class: "st", style: `fill:${s.color ? s.color(sv) : "var(--ink-2)"}` }, svg, s.fmt(sv));
+          el("text", { x: cx, y: H - pb + 36 + k * 18, "text-anchor": "middle", class: "st", style: `fill:${s.color ? s.color(sv) : "var(--ink-2)"}${bw < 44 ? ";font-size:9.5px" : ""}` }, svg, s.fmt(sv));
         });
         const hit = el("rect", { x: pl + bw * i, y: pt - 10, width: bw, height: H - pt - pb + 10, class: "hit" }, svg);
         hit.addEventListener("mousemove", ev => {
           hl(svg, [g]);
-          const rows = [{ k: o.name || "Value", v: o.tip ? o.tip(v) : F.n(v), c: o.color }];
+          const rows = [{ k: o.name || (AR ? "القيمة" : "Value"), v: o.tip ? o.tip(v) : F.n(v), c: o.color }];
           strips.forEach(s => { if (s.values[i] != null) rows.push({ k: s.name, v: s.fmt(s.values[i]) }); });
           showTip(ev, o.years[i], rows);
         });
@@ -202,7 +227,7 @@
           else el("rect", { x: cx - w / 2, y: y1, width: w, height: Math.max(0, y0 - y1 - gap), fill: o.series[k].color }, g);
           if (y0 - y1 >= 17 && o.label !== false) {
             const t = o.label ? o.label(v, share) : (o.percent ? F.n(share * 100, 0) : F.b(v));
-            el("text", { x: cx, y: (y0 + y1) / 2 + 4, "text-anchor": "middle", class: "lb in sm" }, g, t);
+            el("text", { x: cx, y: (y0 + y1) / 2 + 4, "text-anchor": "middle", class: onFill(o.series[k].color) + " sm" }, g, t);
           }
         });
         if (o.totalLabel) el("text", { x: cx, y: y(acc) - 6, "text-anchor": "middle", class: "lb sm" }, g, o.totalLabel(tot[i]));
@@ -211,7 +236,7 @@
         hit.addEventListener("mousemove", ev => {
           hl(svg, [g]);
           const rows = o.series.map((s, k) => ({ k: s.name, c: s.color, v: (o.tip ? o.tip(segs[k], segs[k] / tot[i]) : F.sar(segs[k])) })).reverse();
-          if (!o.percent) rows.push({ k: "Total", v: o.tip ? o.tip(tot[i], 1) : F.sar(tot[i]) });
+          if (!o.percent) rows.push({ k: AR ? "الإجمالي" : "Total", v: o.tip ? o.tip(tot[i], 1) : F.sar(tot[i]) });
           showTip(ev, yr, rows);
         });
       });
@@ -244,7 +269,7 @@
         el("text", { x: pl - 6, y: y(t) + 4, "text-anchor": "end", class: "ax" }, svg, af(t));
       });
       o.years.forEach((yr, i) => {
-        if (n > 9 && i % 2) return;
+        if (iw / (n - 1) < 30 && (n - 1 - i) % 2) return;   // every other year where they would touch, always the last
         el("text", { x: x(i), y: H - 6, "text-anchor": "middle", class: "ax" }, svg, yr);
       });
       if (o.band) {
@@ -279,6 +304,8 @@
       if (o.endLabels !== false) {
         const ends = o.series.map((s, k) => ({ k, v: s.values[n - 1], y: y(s.values[n - 1]) })).filter(e => e.v != null).sort((a, b) => a.y - b.y);
         for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 26) ends[i].y = ends[i - 1].y + 26;
+        // and back up, so the lowest never lands on the year labels
+        ends.forEach((_, j) => { const i = ends.length - 1 - j; ends[i].y = Math.min(ends[i].y, i === ends.length - 1 ? H - pb - 4 : ends[i + 1].y - 26); });
         ends.forEach(e => {
           const s = o.series[e.k];
           const g = groups[e.k];
@@ -306,10 +333,12 @@
   // o: {years, series:[{name,color,values}], fmt, label(v), height}
   function grouped(host, o) {
     mount(host, (node, W) => {
-      const H = o.height || 240, pl = 8, pr = 8, pt = 22, pb = 26;
-      const svg = svgRoot(node, W, H, o.aria);
-      const n = o.years.length, bw = (W - pl - pr) / n, k = o.series.length;
       const all = o.series.flatMap(s => s.values).filter(v => v != null);
+      const n = o.years.length, k = o.series.length, pl = 8, pr = 8, pt = 22, bw = (W - pl - pr) / n;
+      // Company names under the bars take two lines where one would run into the next.
+      const two = o.years.some(s => typeof s === "string" && s.includes(" ") && s.length * 6.6 > bw - 4) ? 13 : 0;
+      const H = (o.height || 240) + two, pb = (Math.min(...all) < 0 ? 40 : 26) + two;   // room for a label under a negative bar
+      const svg = svgRoot(node, W, H, o.aria);
       const max = niceMax(Math.max(...all) * 1.08);
       const minV = Math.min(0, ...all);
       const min = minV < 0 ? -niceMax(-minV * 1.15) : 0;
@@ -319,14 +348,22 @@
       o.years.forEach((yr, i) => {
         const x0 = pl + bw * i + (bw - gw) / 2;
         const g = el("g", { class: "mk" }, svg);
+        let prev = null;
         o.series.forEach((s, j) => {
           const v = s.values[i];
           if (v == null) return;
           const xx = x0 + j * (w + 2);
           el("path", { d: barPath(xx, y(0), w, y(v), 3), fill: s.color }, g);
-          if ((o.labelLast && i === n - 1) || o.labelAll) el("text", { x: xx + w / 2, y: v >= 0 ? y(v) - 5 : y(v) + 13, "text-anchor": "middle", class: "lb sm" }, g, o.label ? o.label(v) : F.b(v));
+          if ((o.labelLast && i === n - 1) || o.labelAll) {
+            const txt = o.label ? o.label(v) : F.b(v), wide = txt.replace(/[\u2066\u2069]/g, "").length * 6 > w + 4;
+            let ly = v >= 0 ? y(v) - 5 : y(v) + 13;
+            if (wide && v >= 0 && prev != null && Math.abs(ly - prev) < 13) ly = Math.min(ly, prev - 13);   // narrow bars: stack the two labels
+            prev = v >= 0 ? ly : null;
+            el("text", { x: xx + w / 2, y: ly, "text-anchor": "middle", class: "lb sm" }, g, txt);
+          }
         });
-        el("text", { x: pl + bw * i + bw / 2, y: H - pb + 17, "text-anchor": "middle", class: "ax" }, svg, yr);
+        (two ? String(yr).split(/ (.*)/).filter(Boolean) : [yr]).forEach((s, r) =>
+          el("text", { x: pl + bw * i + bw / 2, y: H - 9 - two + r * 13, "text-anchor": "middle", class: "ax" }, svg, s));
         const hit = el("rect", { x: pl + bw * i, y: pt - 10, width: bw, height: H - pt - pb + 10, class: "hit" }, svg);
         hit.addEventListener("mousemove", ev => {
           hl(svg, [g]);
@@ -348,7 +385,7 @@
       const svg = svgRoot(node, W, H, o.aria);
       o.rows.forEach((r, ri) => {
         const y0 = ri * (rh + gapH) + 22;
-        el("text", { x: 0, y: y0 - 8, class: "lb" }, svg, r.label);
+        el("text", { x: AR ? W : 0, y: y0 - 8, "text-anchor": AR ? "end" : null, class: "lb" }, svg, r.label);
         const tot = r.parts.reduce((a, p) => a + Math.max(0, p.value), 0);
         let x = 0;
         r.parts.forEach((p, k) => {
@@ -358,7 +395,7 @@
           const rr = (k === 0 || k === r.parts.length - 1) ? 4 : 0;
           el("rect", { x: x + (k ? 1 : 0), y: y0, width: Math.max(0, w - (k ? 2 : 0)), height: rh, rx: rr, fill: p.color }, g);
           const txt = (o.fmt || (v => F.n(v, 1)))(p.value);
-          if (w > txt.length * 7.2 + 10) el("text", { x: x + w / 2, y: y0 + rh / 2 + 4.5, "text-anchor": "middle", class: "lb in" }, g, txt);
+          if (w > txt.replace(/[\u2066\u2069]/g, "").length * 7.2 + 10) el("text", { x: x + w / 2, y: y0 + rh / 2 + 4.5, "text-anchor": "middle", class: onFill(p.color) }, g, txt);
           const hit = el("rect", { x, y: y0, width: w, height: rh, class: "hit" }, svg);
           hit.addEventListener("mousemove", ev => {
             hl(svg, [...svg.querySelectorAll(`g[data-k="${k}"]`)]);
@@ -374,10 +411,12 @@
   // o: {items:[{name,color,a,b}], aName, bName, fmt}
   function dumbbell(host, o) {
     mount(host, (node, W) => {
-      const rh = 46, pl = 76, pr = 64, pt = 26;
+      const rh = 46, pr = AR ? 76 : 64, pt = 26;
       const H = pt + o.items.length * rh + 16;
       const svg = svgRoot(node, W, H, o.aria);
-      const all = o.items.flatMap(it => [it.a, it.b]);
+      const nameW = Math.max(...o.items.map(it => { const t = el("text", { class: "lb" }, svg, it.name), n = t.getComputedTextLength(); t.remove(); return n; }));
+      const pl = Math.max(76, Math.ceil(nameW) + 14);
+      const all = o.items.flatMap(it => [it.a, it.b]).filter(v => v != null);
       const max = niceMax(Math.max(...all) * 1.1), min = 0;
       const x = v => pl + (W - pl - pr) * (v - min) / (max - min);
       ticks(min, max, 4).forEach(t => {
@@ -388,16 +427,16 @@
         const cy = pt + i * rh + rh / 2;
         const g = el("g", { class: "mk" }, svg);
         el("text", { x: 0, y: cy + 4, class: "lb" }, g, it.name);
-        const good = it.a >= it.b;
-        el("line", { x1: x(it.a), x2: x(it.b), y1: cy, y2: cy, stroke: good ? "var(--pos)" : "var(--neg)", "stroke-width": 4, "stroke-linecap": "round", opacity: 0.35 }, g);
-        el("rect", { x: x(it.b) - 1.5, y: cy - 10, width: 3, height: 20, rx: 1.5, fill: "var(--ink-2)" }, g);
+        const has = it.b != null, good = it.a >= it.b;
+        if (has) el("line", { x1: x(it.a), x2: x(it.b), y1: cy, y2: cy, stroke: good ? "var(--pos)" : "var(--neg)", "stroke-width": 4, "stroke-linecap": "round", opacity: 0.35 }, g);
         el("circle", { cx: x(it.a), cy, r: 8, fill: it.color, stroke: "#fff", "stroke-width": 2 }, g);
+        if (has) el("rect", { x: x(it.b) - 1.5, y: cy - 10, width: 3, height: 20, rx: 1.5, fill: "var(--ink-2)" }, g);
         const d = it.a - it.b;
-        el("text", { x: W - pr + 10, y: cy + 4, class: "lb", style: `fill:${good ? "var(--pos)" : "var(--neg)"}` }, g, F.pts(d));
+        el("text", { x: W - pr + 10, y: cy + 4, class: "lb", style: `fill:${!has ? "var(--ink-3)" : good ? "var(--pos)" : "var(--neg)"}` }, g, has ? F.pts(d) : NA);
         const hit = el("rect", { x: 0, y: cy - rh / 2, width: W, height: rh, class: "hit" }, svg);
         hit.addEventListener("mousemove", ev => {
           hl(svg, [g]);
-          showTip(ev, it.name, [{ k: o.aName, v: F.pct(it.a), c: it.color }, { k: o.bName, v: F.pct(it.b) }, { k: "Spread", v: F.pts(d) }]);
+          showTip(ev, it.name, [{ k: o.aName, v: F.pct(it.a), c: it.color }, ...(has ? [{ k: o.bName, v: F.pct(it.b) }, { k: AR ? "الفارق" : "Spread", v: F.pts(d) }] : [{ k: o.bName, v: NA }])]);
         });
       });
     });
