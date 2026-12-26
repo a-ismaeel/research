@@ -38,7 +38,7 @@ a{color:inherit}
   border:1px solid currentColor;border-radius:999px;padding:2px 9px;white-space:nowrap}
 
 /* Chooser pages (markets, industries) */
-.chooser{padding:56px 0 80px}
+.chooser{padding-top:56px;padding-bottom:80px}
 .step{font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.02em;margin:0 0 10px}
 .chooser h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:0 0 14px;max-width:16ch}
 .chooser h1 em{font-style:normal;color:var(--brand)}
@@ -54,7 +54,7 @@ a{color:inherit}
 .mkt h2{font-size:24px;line-height:1.1;margin:0;letter-spacing:-.02em;color:var(--ink)}
 .mkt.soon h2{color:var(--ink-2)}
 .mkt .ex{font-size:14px;color:var(--ink-2);margin:0}
-.mkt .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:13px;border-top:1px solid var(--rule-2);padding-top:12px}
+.mkt .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:13px;border-top:1px solid var(--rule-2);padding:12px 0 0}
 .mkt .foot b{font-weight:700;color:var(--ink)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
 .pill.on{background:var(--brand);color:#fff}
@@ -293,3 +293,22 @@ html[lang="ar"] .mini .row .bar i{left:auto;right:0}
 html[lang="ar"] .mini .row b{text-align:left}
 html[lang="ar"] .take{padding:12px 0 6px 18px;margin:0 0 0 14px}
 html[lang="ar"] .take p,html[lang="ar"] .know{line-height:1.8}
+
+/* Text pages: methodology and not found */
+.note-page{padding-top:56px;padding-bottom:40px}
+.note-page>*{max-width:68ch}
+.note-page h1{font-size:clamp(30px,4.4vw,44px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin:0 0 14px}
+.note-page .lede{font-family:var(--serif);font-size:19px;line-height:1.55;color:var(--ink-2);margin:0 0 34px}
+.note-page h2{font-size:21px;letter-spacing:-.02em;margin:32px 0 8px}
+.note-page section p{font-family:var(--serif);font-size:16.5px;line-height:1.6;color:var(--ink-2);margin:0 0 12px}
+.note-page .fine{font-size:13.5px;color:var(--ink-3);margin:0 0 8px}
+.note-page section+.fine{border-top:1px solid var(--rule);margin-top:32px;padding-top:16px}
+
+/* Arabic home, industry list and text pages */
+html[lang="ar"]{--serif:var(--ui)}
+html[lang="ar"] :is(.chooser h1,.note-page h1){line-height:1.35}
+html[lang="ar"] .chooser h1{max-width:22ch}
+html[lang="ar"] :is(.mkt h2,.featured .ft h2,.sub h2,.about h2,.note-page h2){line-height:1.4}
+html[lang="ar"] :is(.chooser .lede,.note-page .lede,.note-page section p,.about p,.featured .ft p){line-height:1.8}
+html[lang="ar"] .featured .fv{border-left:0;border-right:1px solid var(--rule)}
+@media (max-width:820px){html[lang="ar"] .featured .fv{border-right:0}}

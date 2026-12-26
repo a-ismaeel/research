@@ -250,9 +250,11 @@
   function lines(host, o) {
     mount(host, (node, W) => {
       const H = o.height || 240;
-      const labW = o.endLabels === false ? 10 : (o.labW || 92);
-      const pl = 40, pr = labW, pt = 16, pb = 26;
       const svg = svgRoot(node, W, H, o.aria);
+      // the end labels get the room the longest name needs, never less than the usual
+      const nameW = o.endLabels === false ? 0 : Math.max(...o.series.map(s => { const t = el("text", { class: "ax", style: "font-size:11px" }, svg, s.name), w = t.getComputedTextLength(); t.remove(); return w; }));
+      const labW = o.endLabels === false ? 10 : Math.max(o.labW || 92, Math.ceil(nameW) + 12);
+      const pl = 40, pr = labW, pt = 16, pb = 26;
       const all = o.series.flatMap(s => s.values).filter(v => v != null);
       let min = o.min != null ? o.min : Math.min(0, ...all);
       let max = o.max != null ? o.max : Math.max(...all);
@@ -420,7 +422,7 @@
       const all = o.items.flatMap(it => [it.a, it.b]).filter(v => v != null);
       const lo = Math.min(...all), max = niceMax(Math.max(...all) * 1.1), min = lo < 0 ? -niceMax(-lo * 1.1) : 0;
       const x = v => pl + (W - pl - pr) * (v - min) / (max - min);
-      ticks(min, max, 4).forEach(t => {
+      ticks(min, max, W - pl - pr < 130 ? 2 : 4).forEach(t => {
         el("line", { x1: x(t), x2: x(t), y1: pt - 6, y2: H - 12, class: "gl" }, svg);
         el("text", { x: x(t), y: pt - 12, "text-anchor": "middle", class: "ax" }, svg, F.pct0(t));
       });
