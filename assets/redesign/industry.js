@@ -653,7 +653,8 @@
       ...ops.map((o, j) => e[o.key] && e[o.key].filter(v => v != null).length >= (o.least || 1) ? card("cop" + j, o.title, o.unit) : "").filter(Boolean),
       card("cfcf", tr("Free cash flow and dividends", "التدفق النقدي الحر والتوزيعات"), T1.bnOnly),
       card("ccx", capexCfg.title, capexCfg.unit),
-      card("cval", tr("Valuation", "التقييم"), tr(`EV / EBITDA at year end, from listing in ${c.listedYear}. Line under the years is P/E.`,
+      card("cval", tr("Valuation", "التقييم"), c.listedYear < Y[0] ? tr("EV / EBITDA at year end. Line under the years is P/E.", "قيمة المنشأة إلى EBITDA في نهاية العام. السطر أسفل الأعوام هو مكرر الربحية.")
+        : tr(`EV / EBITDA at year end, from listing in ${c.listedYear}. Line under the years is P/E.`,
         `قيمة المنشأة إلى EBITDA في نهاية العام، منذ الإدراج في ${c.listedYear}. السطر أسفل الأعوام هو مكرر الربحية.`)),
     ];
     body.innerHTML = `

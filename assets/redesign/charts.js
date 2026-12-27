@@ -157,8 +157,9 @@
   function bars(host, o) {
     mount(host, (node, W) => {
       const strips = o.strips || [];
-      const H = (o.height || 230) + strips.length * 18 + (strips.length ? 16 : 0);
-      const pl = 8, pr = 8, pt = 22, pb = 26 + strips.length * 18 + (strips.length ? 16 : 0);
+      const low = o.values.some(v => v < 0) ? 16 : 0;   // room for a label under a negative bar
+      const H = (o.height || 230) + low + strips.length * 18 + (strips.length ? 16 : 0);
+      const pl = 8, pr = 8, pt = 22, pb = 26 + low + strips.length * 18 + (strips.length ? 16 : 0);
       const svg = svgRoot(node, W, H, o.aria);
       const n = o.years.length, iw = W - pl - pr, bw = iw / n;
       const vals = o.values;
@@ -178,11 +179,11 @@
           if (lab !== "" && (o.labelAll !== false || i === 0 || i === n - 1))
             el("text", { x: cx, y: v >= 0 ? y(v) - 6 : y(v) + 14, "text-anchor": "middle", class: "lb sm" }, g, lab);
         }
-        el("text", { x: cx, y: H - pb + 17, "text-anchor": "middle", class: "ax" }, svg, o.years[i]);
+        el("text", { x: cx, y: H - pb + low + 17, "text-anchor": "middle", class: "ax" }, svg, o.years[i]);
         strips.forEach((s, k) => {
           const sv = s.values[i];
           if (sv == null) return;
-          const st = el("text", { x: cx, y: H - pb + 36 + k * 18, "text-anchor": "middle", class: "st", style: `fill:${s.color ? s.color(sv) : "var(--ink-2)"}${bw < 44 ? ";font-size:9.5px" : ""}` }, svg, s.fmt(sv));
+          const st = el("text", { x: cx, y: H - pb + low + 36 + k * 18, "text-anchor": "middle", class: "st", style: `fill:${s.color ? s.color(sv) : "var(--ink-2)"}${bw < 44 ? ";font-size:9.5px" : ""}` }, svg, s.fmt(sv));
           if (st.getComputedTextLength() > bw - 1) st.style.fontSize = "8.5px";
         });
         const hit = el("rect", { x: pl + bw * i, y: pt - 10, width: bw, height: H - pt - pb + 10, class: "hit" }, svg);
