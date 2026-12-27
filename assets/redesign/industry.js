@@ -452,7 +452,7 @@
   (S.extra || []).forEach(x => {
     const id = "#c-" + x.id, series = (x.series || []).map(([k, name, t]) => ({ name: w(name), color: TONE[t], values: I[k], width: 2.5 }));
     if (x.kind === "stack") C.stack(id, { years: Y, series, label: v => F.n(v), totalLabel: v => F.n(v), tip: v => money(v) });
-    else if (x.kind === "lines") C.lines(id, { years: Y, series, min: Math.min(0, ...series.flatMap(s => s.values).filter(v => v != null)), fmt: FMT[x.fmt], axisFmt: v => F.n(v, x.axis || 0) });
+    else if (x.kind === "lines") C.lines(id, { years: Y, series, min: Math.min(0, ...series.flatMap(s => s.values).filter(v => v != null)), fmt: FMT[x.fmt], axisFmt: x.axis === "pct" ? F.pct0 : v => F.n(v, x.axis || 0) });
     else C.bars(id, { years: Y, values: I[x.key], color: IND.soft, deep: IND.c, name: w(x.name), label: FMT[x.fmt], tip: FMT[x.tip],
       strips: x.strips.map(([k, name, f]) => ({ name: w(name), values: I[k], fmt: FMT[f || x.fmt], color: () => "var(--ink-2)" })) });
     if (x.kind !== "bars") legend(x.id, series.map(s => [s.color, s.name]));
