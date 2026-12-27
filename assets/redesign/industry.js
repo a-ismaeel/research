@@ -14,7 +14,9 @@
   const C = window.Charts, F = C.F, S = window.SECTOR;
   const AR = document.documentElement.lang === "ar";
   const tr = (en, ar) => AR ? ar : en;
-  const w = s => AR ? (window.WORDS || {})[s] || s : s;
+  // Labels name billions where they hold an amount; a page in millions says so.
+  const inUnit = s => S.unit === "B" || typeof s !== "string" ? s : s.replace(`${S.currency.code} billions`, `${S.currency.code} millions`).replace("بمليارات", "بملايين");
+  const w = s => inUnit(AR ? (window.WORDS || {})[s] || s : s);
   const Y = S.years, E = S.entities, N = Y.length, L = N - 1, P = L - 1;
   const CO = S.companies.map(c => ({ ...c, name: w(c.name), full: w(c.full), listed: w(c.listed) })), I = E.industry;
   // Part 3 may reach further back than the industry can: a company that joins
@@ -26,15 +28,18 @@
   const SOLO = CO.length === 1;
   // The companies Part 1 adds up. Usually all of them; "totals" names the
   // ones a mixed sector's industry sheet sums, and the rest join in Part 2.
+  // Companies that joined after the first year. Growth in that year counts
+  // only the companies present on both sides wherever a sentence quotes it.
+  const JOINED = S.joined || {}, MANY = CO.length > 4;
   const TC = S.totals ? CO.filter(c => S.totals.includes(c.key)) : CO, inT = c => TC.includes(c);
   const $ = id => document.getElementById(id);
   // The market's currency: code and largest unit, and the Arabic forms.
-  const CU = S.currency, bigUnit = CU.top === "M" ? tr(`${CU.code} millions`, `بملايين ${CU.pl}`) : tr(`${CU.code} billions`, `بمليارات ${CU.pl}`);
+  const CU = S.currency, MM = !F.big(), bigUnit = MM ? tr(`${CU.code} millions`, `بملايين ${CU.pl}`) : tr(`${CU.code} billions`, `بمليارات ${CU.pl}`);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const IND = { c: css("--ind"), deep: css("--ind-deep"), soft: css("--ind-soft") };
-  const num = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight"][n] || n;
+  const num = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;
   const nm = TC.length === 2 ? "both" : `all ${num(TC.length)}`;
-  const allAr = ["", "الشركة", "الشركتان", "الشركات الثلاث", "الشركات الأربع", "الشركات الخمس", "الشركات الست"][TC.length];
+  const allAr = ["", "الشركة", "الشركتان", "الشركات الثلاث", "الشركات الأربع", "الشركات الخمس", "الشركات الست", "الشركات السبع", "الشركات الثماني", "الشركات التسع", "الشركات العشر"][TC.length];
   const yearsAr = n => ["", "عام واحد", "عامان", "ثلاثة أعوام", "أربعة أعوام", "خمسة أعوام", "ستة أعوام", "سبعة أعوام", "ثمانية أعوام"][n] || `${n} عاماً`;
   const ofYears = n => n === 2 ? "عامين" : `${n} ${n <= 10 ? "أعوام" : "عاماً"}`;     // 3 من 5 أعوام
 
@@ -54,7 +59,7 @@
   const ownCapex = capexCfg.key !== "capex";                       // the fleet, not property
   const ops = (S.ops || []).map(o => ({ ...o, title: w(o.title), unit: w(o.unit), strip: o.strip && { ...o.strip, name: w(o.strip.name) } }));
   const MIX = S.mix && { title: w(S.mix.title), parts: S.mix.parts.map(([k, n]) => [k, w(n)]), optional: S.mix.optional };
-  const mixOf = key => { const m = S.mix_by && S.mix_by[key]; return m ? { title: w(m.title), parts: m.parts.map(([k, n]) => [k, w(n)]) } : MIX; };
+  const mixOf = key => { const m = S.mix_by && S.mix_by[key]; return m ? { title: w(m.title), parts: m.parts.map(([k, n]) => [k, w(n)]), optional: m.optional } : MIX; };
   const LINE = S.compare_line && { ...S.compare_line, title: w(S.compare_line.title), unit: w(S.compare_line.unit) };
   new Set([...Object.values(E), ...Object.values(H)]).forEach(e => {
     e.Y = e.Y || Y;
@@ -80,7 +85,12 @@
     const disc = TC.filter(c => E[c.key][k] && E[c.key][k][L] != null);
     I[k] = I[k].map((v, i) => disc.every(c => E[c.key][k][i] != null) ? v : null);
   });
-  const bn = v => F.n(v / 1000);
+  const Y1 = Math.max(0, ...Object.values(JOINED).map(y => Y.indexOf(y)));   // the first year every company is in
+  I.like = I.g.map((g, i) => {
+    if (!i || !Object.values(JOINED).includes(Y[i])) return g;
+    const both = TC.filter(c => E[c.key].revenue[i - 1] > 0), t = j => both.reduce((a, c) => a + E[c.key].revenue[j], 0);
+    return t(i) / t(i - 1) - 1;
+  });
   const money = v => F.money(v);
   const counted = v => { const k = Math.round(Math.abs(v)) % 100; return " " + (k >= 3 && k <= 10 ? CU.few : k >= 11 ? CU.many : CU.ar); };   // 5 ريالات, 60 ريالاً, 100 ريال
   const inCur = s => tr(`${CU.code} ${s}`, `${s} ${CU.ar}`);
@@ -151,7 +161,8 @@
     ...(SOLO && MIX ? [card("mix", MIX.title, T1.ofRev)] : []),
   ]);
   const p1b = withExtra([
-    card("roic", ...T1.roic),
+    card("roic", I.wacc.some(v => v != null) ? T1.roic[0] : tr("Return on invested capital", "العائد على رأس المال المستثمر"),
+      I.wacc.some(v => v != null) ? T1.roic[1] : tr("After-tax operating profit as a share of the capital invested.", "الربح التشغيلي بعد الزكاة والضريبة نسبةً إلى رأس المال المستثمر.")),
     card("capex", capexCfg.title, capexCfg.unit),
     card("fcf", tr("Free cash flow and what was paid out", "التدفق النقدي الحر وما وُزِّع منه"), T1.bnOnly),
     card("cap", tr("Capital structure", "هيكل رأس المال"), bigUnit + tr(", book values. Labels are each part's share.", "، بالقيم الدفترية. الأرقام على الأعمدة هي حصة كل جزء.")),
@@ -164,13 +175,13 @@
   const p2 = [
     S.totals ? card("share", tr("Who takes the school revenue", "من يستحوذ على إيرادات المدارس"), tr("% of the two school companies' combined revenue.", "% من مجموع إيرادات شركتي المدارس."))
       : card("share", tr("Who takes the revenue", "من يستحوذ على الإيرادات"), tr("% of the companies' combined revenue.", "% من مجموع إيرادات الشركات.")),
-    card("roicco", tr("Return on invested capital", "العائد على رأس المال المستثمر"), S.totals ? tr("Dashed line is the two school companies together.", "الخط المتقطع هو شركتا المدارس معاً.") : tr("Dashed line is the industry.", "الخط المتقطع هو القطاع.")),
+    card("roicco", tr("Return on invested capital", "العائد على رأس المال المستثمر"), MANY ? tr(`Industry: ${F.pct(I.roic[L])}.`, `القطاع: ${F.pct(I.roic[L])}.`) : S.totals ? tr("Dashed line is the two school companies together.", "الخط المتقطع هو شركتا المدارس معاً.") : tr("Dashed line is the industry.", "الخط المتقطع هو القطاع.")),
     card("db", tr(`Return against cost of capital, FY${Y[L]}`, `العائد مقابل تكلفة رأس المال، ${Y[L]}`), ""),
     card("ebm", tr("EBITDA margin", "هامش EBITDA"), T1.ofRev),
     card("cxi", ownCapex ? capexCfg.title + tr(", against revenue", "، نسبةً إلى الإيرادات") : tr("Capital spending intensity", "كثافة الإنفاق الرأسمالي"), T1.ofRev),
     ...(LINE ? [card("cl", LINE.title, LINE.unit)] : []),
     card("evco", tr("What the market pays", "ما يدفعه السوق"), tr("EV / EBITDA at year end, from each listing.", "قيمة المنشأة إلى EBITDA في نهاية العام، منذ إدراج كل شركة.")),
-    card("cash", tr(`Cash in, cash out, FY${Y[L]}`, `النقد الداخل والخارج، ${Y[L]}`), tr(`${CU.code} millions.`, `بملايين ${CU.pl}.`)),
+    card("cash", tr(`Cash in, cash out, FY${Y[L]}`, `النقد الداخل والخارج، ${Y[L]}`), bigUnit + "."),
   ];
 
   const part = n => `<div class="num">${tr("PART", "القسم")} ${n}</div>`;
@@ -212,11 +223,7 @@
   function kpis(host, e, color) {
     const L = e.Y.length - 1, P = L - 1;
     const d = (a, b) => (a == null || !b) ? null : a / b - 1;
-    const big = v => Math.abs(v) >= 1000 && CU.top !== "M";
-    const amt = v => {
-      const n = big(v) ? v / 1000 : v, many = Math.abs(n) >= 100;   // 108 مليارات, 19.6 مليار
-      return { v: F.n(n), u: big(v) ? inCur(tr("B", many ? few(n, "مليار", "مليارات") : "مليار")) : inCur(tr("M", many ? few(n, "مليون", "ملايين") : "مليون")) };
-    };
+    const amt = v => ({ v: F.amt(v), u: MM ? inCur(tr("M", Math.abs(v) >= 100 ? few(v, "مليون", "ملايين") : "مليون")) : inCur(tr("B", "مليار")) });
     const tiles = [
       { l: tr("Revenue", "الإيرادات"), ...amt(e.revenue[L]), dv: d(e.revenue[L], e.revenue[P]), kind: "pct" },
       { l: "EBITDA", ...amt(e.ebitda[L]), dv: e.ebitda[P] > 0 ? d(e.ebitda[L], e.ebitda[P]) : null, kind: "pct" },
@@ -232,7 +239,7 @@
     }
     host.innerHTML = tiles.map(t => {
       const cls = t.dv == null || Math.abs(t.dv) < 0.0005 ? "flat" : t.dv > 0 ? "up" : "dn";
-      const txt = t.dv == null ? (t.kind === "spread" ? tr("no WACC estimate", "لا تقدير للتكلفة") : tr("n/m", "لا ينطبق")) : t.kind === "pct" ? F.spct(t.dv) : t.kind === "pts" ? F.pts(t.dv) : `${F.pts(t.dv)} <span>${tr("over WACC", "فوق تكلفته")}</span>`;
+      const txt = t.dv == null ? (t.kind === "spread" ? tr("no WACC estimate", "لا تقدير للتكلفة") : tr("n/m", "لا ينطبق")) : t.kind === "pct" ? F.spct(t.dv) : t.kind === "pts" ? F.pts(t.dv) : `${F.pts(t.dv)} <span>${t.dv < 0 ? tr("against WACC", "مقابل تكلفته") : tr("over WACC", "فوق تكلفته")}</span>`;
       return `<div class="kpi"${color ? ` style="border-top-color:${color}"` : ""}><div class="l">${t.l}</div>
         <div class="v${t.u.length > 14 ? " long" : ""}">${t.v}<small>${t.u}</small></div><div class="d ${cls}">${txt}</div></div>`;
     }).join("");
@@ -242,20 +249,10 @@
   const T = { // tones
     ind: { color: IND.soft, deep: IND.c, line: IND.c, dk: IND.deep, soft: IND.soft },
   };
-  // A chart whose largest amount is under 1B is drawn in millions, and its
-  // caption says so. Values come in millions; only sectors that ask for it.
-  // A currency whose top unit is M is always in millions, captions included.
-  function inM(id, vals) {
-    if (CU.top === "M") return true;
-    if (!S.auto_unit || Math.max(...vals.map(v => Math.abs(v || 0))) >= 1000) return false;
-    const n = $("c-" + id).parentElement.querySelector(".note");
-    if (n) n.textContent = n.textContent.replace(`${CU.code} billions`, `${CU.code} millions`).replace("بمليارات", "بملايين");
-    return true;
-  }
+  // Amounts come in millions and print in the page's unit (F.amt).
   function revenue(id, e, t) {
-    const m = inM(id, e.revenue);
-    C.bars("#c-" + id, { years: e.Y, values: e.revenue.map(v => v == null ? null : m ? v : v / 1000), color: t.soft, deep: t.line, name: tr("Revenue", "الإيرادات"),
-      label: v => m ? F.n(v) : F.n(v, v < 10 ? 2 : 1), tip: v => m ? money(v) : inCur(F.n(v, 2) + tr("B", " مليار")),
+    C.bars("#c-" + id, { years: e.Y, values: e.revenue, color: t.soft, deep: t.line, name: tr("Revenue", "الإيرادات"),
+      label: F.amt, tip: money,
       strips: [{ name: tr("Growth", "النمو"), values: e.g, fmt: v => F.spct(v), color: v => tone(v) }] });
   }
   function margins(id, e, t) {
@@ -264,29 +261,27 @@
         { name: tr("Net", "الصافي"), color: t.dk, values: e.nm, width: 2.5 }] });
   }
   function roic(id, e, t) {
-    C.lines("#c-" + id, { years: e.Y, fmt: F.pct, axisFmt: S.fine_axis ? F.pct : F.pct0, min: Math.min(0, ...e.roic.filter(v => v != null)), band: [0, 1], bandColor: t === T.ind ? undefined : t.soft,
-      series: [{ name: T1.r, color: t.line, values: e.roic, width: 2.5 }, { name: T1.c, color: "#6f878c", values: e.wacc, width: 2, dash: "5 4" }],
+    C.lines("#c-" + id, { years: e.Y, fmt: F.pct, axisFmt: S.fine_axis ? F.pct : F.pct0, min: Math.min(0, ...e.roic.filter(v => v != null)), band: e.wacc.some(v => v != null) ? [0, 1] : null, bandColor: t === T.ind ? undefined : t.soft,
+      series: [{ name: T1.r, color: t.line, values: e.roic, width: 2.5 }, ...(e.wacc.some(v => v != null) ? [{ name: T1.c, color: "#6f878c", values: e.wacc, width: 2, dash: "5 4" }] : [])],
       extraTip: i => e.wacc[i] == null ? [] : [{ k: tr("Spread", "الفارق"), v: F.pts(e.roic[i] - e.wacc[i]) }] });
   }
   function capex(id, e, t) {
-    const m = inM(id, e.capexp);
-    C.bars("#c-" + id, { years: e.Y, values: e.capexp.map(v => v == null ? null : m ? v : v / 1000), color: t.soft, deep: t.line, name: capexCfg.title,
-      label: v => m ? F.n(v) : F.n(v, v < 1 ? 2 : 1), tip: v => money(m ? v : v * 1000),
+    C.bars("#c-" + id, { years: e.Y, values: e.capexp, color: t.soft, deep: t.line, name: capexCfg.title,
+      label: F.amt, tip: money,
       strips: [{ name: tr("% of revenue", "% من الإيرادات"), values: e.capexpct, fmt: v => F.pct(v, 0), color: () => "var(--ink-2)" }] });
   }
   function fcf(id, e, t) {
-    const m = inM(id, [...e.fcf, ...e.divs]);
-    C.grouped("#c-" + id, { years: e.Y, fmt: v => money(v), labelLast: true, label: v => m ? F.n(v) : F.n(v / 1000, Math.abs(v) < 1000 ? 2 : 1),
+    C.grouped("#c-" + id, { years: e.Y, fmt: v => money(v), labelLast: true, label: F.amt,
       series: [{ name: T1.fcf, color: t.soft, values: e.fcf }, { name: T1.dv, color: t.dk, values: e.divs }] });
     legend(id, [[t.soft, T1.fcf], [t.dk, T1.dv]]);
   }
   function op(id, e, t, o) {
     if (!o || !e[o.key] || e[o.key].every(v => v == null)) return false;
     const i0 = Math.max(0, e[o.key].findIndex(v => v != null));   // start at the first reported year
-    const m = o.fmt === "bsar" && inM(id, e[o.key].map(v => v / 1e6));
-    if (m) o = { ...o, scale: 1e-6, dp: null };
+    const m = o.fmt === "bsar" || o.fmt === "mon";
+    if (m) o = { ...o, scale: o.fmt === "mon" ? 1 : 1e-6 };
     C.bars("#c-" + id, { years: e.Y.slice(i0), values: e[o.key].slice(i0).map(v => v == null ? null : v * o.scale), color: t.soft, deep: t.line, name: o.title,
-      label: v => m ? F.n(v) : F.n(v, o.dp != null ? o.dp : v < 10 ? 1 : 0), tip: v => FMT[o.fmt](v / o.scale),
+      label: v => m ? F.amt(v) : F.n(v, o.dp != null ? o.dp : v < 10 ? 1 : 0), tip: v => FMT[o.fmt](v / o.scale),
       strips: o.strip && e[o.strip.key] ? [{ name: o.strip.name, values: e[o.strip.key].slice(i0), fmt: v => FMT[o.strip.fmt](v), color: () => "var(--ink-2)" }] : [] });
     return true;
   }
@@ -311,13 +306,13 @@
 
   // ================= PART 1 =================
   kpis($("ind-kpis"), I);
-  const gs = I.g.slice(1).filter(v => v != null);
+  const gs = I.like.slice(1).filter(v => v != null);
   const gAvg = gs.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, gs.length - 1);
   const P1 = L - 1;
   const pace = I.g[L] > gAvg + 0.01 ? 1 : I.g[L] < gAvg - 0.01 ? -1 : 0;
-  $("f-rev").innerHTML = tr(`Revenue has compounded <b>${F.pct(cagr(I.revenue))}</b> a year since ${Y[0]}. ` +
+  $("f-rev").innerHTML = tr(`Revenue has compounded <b>${F.pct(cagr(I.revenue.slice(Y1)))}</b> a year since ${Y[Y1]}${Y1 ? `, the first year ${nm} companies are in` : ""}. ` +
     `${Y[L]} growth of ${F.pct(I.g[L])} was ${["slower than", "in line with", "faster than"][pace + 1]} the ${gs.length === 2 ? `${F.pct(gAvg, 0)} of ${Y[P1]}` : `${F.pct(gAvg, 0)} average of the years before`}.`,
-    `نمت الإيرادات بمعدل سنوي مركب قدره <b>${F.pct(cagr(I.revenue))}</b> منذ ${Y[0]}. بلغ النمو ${F.pct(I.g[L])} في ${Y[L]}، وهو ${["أبطأ من", "قريب من", "أسرع من"][pace + 1]} ${gs.length === 2 ? `نمو ${Y[P1]} البالغ` : "متوسط الأعوام السابقة البالغ"} ${F.pct(gAvg, 0)}.`);
+    `نمت الإيرادات بمعدل سنوي مركب قدره <b>${F.pct(cagr(I.revenue.slice(Y1)))}</b> منذ ${Y[Y1]}${Y1 ? "، أول عام يضم كل الشركات" : ""}. بلغ النمو ${F.pct(I.g[L])} في ${Y[L]}، وهو ${["أبطأ من", "قريب من", "أسرع من"][pace + 1]} ${gs.length === 2 ? `نمو ${Y[P1]} البالغ` : "متوسط الأعوام السابقة البالغ"} ${F.pct(gAvg, 0)}.`);
   revenue("rev", I, T.ind);
 
   const emD = I.em[L] - I.em[0];
@@ -363,10 +358,12 @@
   C.split("#c-100", { rows: [{ label: tr("FY ", "عام ") + Y[P], parts: a100.filter((_, k) => keep(k)) }, { label: tr("FY ", "عام ") + Y[L], parts: b100.filter((_, k) => keep(k)) }] });
   legend("100", b100.filter((_, k) => keep(k)).map(p => [p.color, p.name.replace("Depreciation and amortization", "D&amp;A").replace("Finance, other items, zakat and tax", "Finance, other, zakat").replace("التمويل وبنود أخرى والزكاة والضريبة", "التمويل والزكاة وأخرى")]));
 
-  const disclose = key => TC.filter(c => E[c.key][key] && E[c.key][key][L] != null).length;
+  // An operating figure can end before the latest year, where a company stopped publishing it.
+  const lastOf = a => a.reduce((r, v, i) => v != null ? i : r, -1);
+  const disclose = (key, i) => TC.filter(c => E[c.key][key] && E[c.key][key][i] != null).length;
   indOps.slice(0, 2).forEach(({ o, j }) => {
     op("op" + j, I, T.ind, o);
-    const v = I[o.key], i0 = v.findIndex(x => x != null), k = disclose(o.key), val = FMT[o.fmt];
+    const v = I[o.key], i0 = v.findIndex(x => x != null), L = lastOf(v), k = disclose(o.key, L), val = FMT[o.fmt];
     let txt = i0 >= 0 && i0 < L ? tr(`From ${val(v[i0])} in ${Y[i0]} to <b>${val(v[L])}</b> in ${Y[L]}.`, `من ${val(v[i0])} في ${Y[i0]} إلى <b>${val(v[L])}</b> في ${Y[L]}.`)
       : tr(`<b>${val(v[L])}</b> in ${Y[L]}.`, `<b>${val(v[L])}</b> في ${Y[L]}.`);
     if (o.strip && I[o.strip.key] && I[o.strip.key][L] != null) {
@@ -374,6 +371,7 @@
       txt += ` ${stripName(o)}: ${st(sv[L])}` + (s0 >= 0 && s0 < L ? tr(`, against ${st(sv[s0])} in ${Y[s0]}.`, `، مقابل ${st(sv[s0])} في ${Y[s0]}.`) : ".");
     }
     if (k < TC.length) txt += tr(` Counts the ${k} of ${TC.length} companies that disclose it.`, ` يشمل ${k} من ${TC.length} شركات تفصح عنه.`);
+    if (L < Y.length - 1) txt += tr(` There is no figure for ${Y[Y.length - 1]}${SOLO ? "" : ", because not every company published one"}.`, ` ولا يوجد رقم لعام ${Y[Y.length - 1]}${SOLO ? "" : "، لأن بعض الشركات لم تنشره"}.`);
     else if (i0 > 0 && !SOLO) txt += tr(` ${Y[i0]} is the first year ${nm} companies disclosed it.`, ` عام ${Y[i0]} هو أول عام أفصحت فيه ${allAr} عن هذا الرقم.`);
     $("f-op" + j).innerHTML = txt;
   });
@@ -403,7 +401,10 @@
     return tr(`Above its cost in ${up} of ${k.length} years${k.length < n ? ` since ${yw}, the first with a cost of capital` : ""}.`,
       `العائد أعلى من تكلفته في ${up === 1 ? "عام واحد" : up} من ${ofYears(k.length)}${k.length < n ? ` منذ ${yw}، أول عام له تقدير للتكلفة` : ""}.`);
   };
-  $("f-roic").innerHTML = tr(`ROIC is <b>${F.pct(I.roic[L])}</b> against the cost of capital of ${F.pct(I.wacc[L])}, a spread of ${F.pts(spread[L])}. `,
+  $("f-roic").innerHTML = I.wacc[L] == null
+    ? tr(`ROIC is <b>${F.pct(I.roic[L])}</b>, against ${F.pct(I.roic[0])} in ${Y[0]}. There is no estimate of the cost of capital yet.`,
+      `يبلغ العائد <b>${F.pct(I.roic[L])}</b>، مقابل ${F.pct(I.roic[0])} في ${Y[0]}. ولا يوجد تقدير لتكلفة رأس المال بعد.`)
+    : tr(`ROIC is <b>${F.pct(I.roic[L])}</b> against the cost of capital of ${F.pct(I.wacc[L])}, a spread of ${F.pts(spread[L])}. `,
     `يبلغ العائد <b>${F.pct(I.roic[L])}</b> مقابل تكلفة رأس مال قدرها ${F.pct(I.wacc[L])}، بفارق ${F.pts(spread[L])}. `) + record(I);
   roic("roic", I, T.ind);
 
@@ -430,7 +431,7 @@
     `يشكل الدين <b>${F.pct(I.debtshare[L], 0)}</b> من رأس المال الدفتري، مقابل ${F.pct(I.debtshare[0], 0)} في ${Y[0]}. ` +
     (I.int_cover[L] != null ? `تغطية الفوائد: ${F.n(I.int_cover[L], 1)} مرة.` : ""));
   const dbt = tr("Interest-bearing debt", "الديون"), eqy = tr("Book equity", "حقوق الملكية الدفترية");
-  C.stack("#c-cap", { years: Y, totalLabel: v => CU.top === "M" ? F.n(v, 1) : F.n(v / 1000, 1),
+  C.stack("#c-cap", { years: Y, totalLabel: F.amt,
     series: [{ name: dbt, color: IND.deep, values: I.debt }, { name: eqy, color: IND.soft, values: I.equity }],
     label: (v, s) => F.pct(s, 0), tip: (v, s) => money(v) + (s < 1 ? ` (${F.pct(s, 0)})` : "") });
   legend("cap", [[IND.deep, dbt], [IND.soft, eqy]]);
@@ -463,6 +464,12 @@
   if (S.dropped.length && !SOLO) notes.push(tr(`Industry figures start in ${Y[0]}, the first year ${nm} companies report, so a company joining the cohort never shows up as growth.` +
       (S.history ? ` Longer company histories are in Part 3.` : ""),
     `تبدأ أرقام القطاع في ${Y[0]}، أول عام تتوفر فيه أرقام ${CO.length === 2 ? "الشركتين" : allAr}، حتى لا يظهر انضمام شركة جديدة كأنه نمو.` + (S.history ? ` التاريخ الأطول لكل شركة موجود في القسم 3.` : "")));
+  // Who joined when, and what growth would have been without them.
+  [...new Set(Object.values(JOINED))].sort().forEach(y => {
+    const who = listOf(TC.filter(c => JOINED[c.key] === y).map(c => c.name)), i = Y.indexOf(y), one = TC.filter(c => JOINED[c.key] === y).length === 1;
+    notes.push(tr(`${who} ${one ? "has" : "have"} no figures before FY${y}, so the total grew ${F.pct(I.g[i])} that year. Without ${one ? "it" : "them"}, growth was ${F.pct(I.like[i])}.`,
+      `لا تتوفر أرقام ${who} قبل ${y}، ولذلك نما المجموع ${F.pct(I.g[i])} في ذلك العام. ومن دون ${one ? "هذه الشركة" : "هذه الشركات"} بلغ النمو ${F.pct(I.like[i])}.`));
+  });
   (S.know || []).forEach(t => notes.push(w(t)));
   const late = TC.filter(c => c.listedYear > Y[0]);
   if (SOLO && late.length) notes.push(tr(`${CO[0].name} listed in ${CO[0].listed}, so there is no market value or price multiple before ${CO[0].listedYear}.`,
@@ -494,11 +501,12 @@
   (held ? good : bad).push([held ? tr("Growth held up", "النمو حافظ على وتيرته") : tr("Growth slowed", "النمو تباطأ"),
     tr(`Revenue grew ${F.pct(I.g[L])} in ${Y[L]}, against ${gs.length === 2 ? `${F.pct(gAvg, 0)} the year before` : `an average of ${F.pct(gAvg, 0)} before it`}.`, `نمت الإيرادات ${F.pct(I.g[L])} في ${Y[L]}، مقابل ${gs.length === 2 ? `${F.pct(gAvg, 0)} في العام السابق` : `متوسط قدره ${F.pct(gAvg, 0)} قبله`}.`)]);
   // A gap that prints as 0.0 is neither above nor below.
-  if (Math.abs(spread[L]) < 0.0005) good.push([tr("Covers its cost", "العائد يغطي التكلفة"), tr(`ROIC and the cost of capital are both ${F.pct(I.roic[L])}.`, `العائد وتكلفة رأس المال كلاهما ${F.pct(I.roic[L])}.`)]);
+  if (spread[L] == null) { /* nothing to compare the return with */ }
+  else if (Math.abs(spread[L]) < 0.0005) good.push([tr("Covers its cost", "العائد يغطي التكلفة"), tr(`ROIC and the cost of capital are both ${F.pct(I.roic[L])}.`, `العائد وتكلفة رأس المال كلاهما ${F.pct(I.roic[L])}.`)]);
   else (spread[L] > 0 ? good : bad).push(spread[L] > 0
     ? [tr("Earns above its cost", "عائد أعلى من التكلفة"), tr(`ROIC of ${F.pct(I.roic[L])} beats the cost of capital of ${F.pct(I.wacc[L])} by ${F.n(spread[L] * 100)} points.`, `يتجاوز العائد البالغ ${F.pct(I.roic[L])} تكلفة رأس المال البالغة ${F.pct(I.wacc[L])} بمقدار ${F.n(spread[L] * 100)} نقطة.`)]
     : [tr("Earns below its cost", "عائد أدنى من التكلفة"), tr(`ROIC of ${F.pct(I.roic[L])} falls short of the cost of capital of ${F.pct(I.wacc[L])}.`, `العائد البالغ ${F.pct(I.roic[L])} أدنى من تكلفة رأس المال البالغة ${F.pct(I.wacc[L])}.`)]);
-  if (spread[0] != null && Math.abs(spread[L] - spread[0]) > 0.01) {
+  if (spread[0] != null && spread[L] != null && Math.abs(spread[L] - spread[0]) > 0.01) {
     const up = spread[L] > spread[0];
     (up ? good : bad).push([spread[0] < 0 && spread[L] < 0 ? (up ? tr("Closer to covering its cost", "أقرب إلى تغطية التكلفة") : tr("Further below its cost", "ابتعد أكثر عن تغطية التكلفة"))
       : up ? tr("The spread widened", "الفارق اتسع") : tr("The spread narrowed", "الفارق ضاق"),
@@ -534,14 +542,20 @@
       `<div class="row"><span class="nm">${c.name}</span><span class="bar"><i style="width:${vals[i] == null ? 0 : Math.max(2, Math.abs(vals[i]) / mx * 100)}%;background:${vals[i] < 0 ? "var(--neg)" : c.c}"></i></span><b>${vals[i] == null ? tr("n/a", "غير متاح") : b.f(vals[i])}</b></div>`).join("") + `</div>`;
   }).join("");
 
-  const shares = TC.map(c => E[c.key].revenue.map((v, i) => v / I.revenue[i]));
-  const gain = shares.map(s => s[L] - s[0]);
-  const lead = best(shares.map(s => s[L])), gk = best(gain), gainers = gain.filter(g => g > 0.001).length;
+  // Five or more companies: the latest year ranked, with a mark at the first.
+  const RK = (id, key, fmt, get) => {
+    C.rank("#c-" + id, { fmt, year: Y[L], items: CO.map(c => { const a = get ? get(c) : E[c.key][key], i0 = a.findIndex(v => v != null);
+      return { name: c.name, color: c.c, v: a[L], was: i0 >= 0 && i0 < L ? a[i0] : null, wasYear: Y[i0] }; }) });
+    legend(id, [[CO[0].c, String(Y[L])], ["var(--ink-2)", tr("First year shown", "أول عام معروض")]]);
+  };
+  const shares = TC.map(c => E[c.key].revenue.map((v, i) => v == null ? null : v / I.revenue[i]));
+  const gain = shares.map(s => s[0] == null ? null : s[L] - s[0]);
+  const lead = best(shares.map(s => s[L])), gk = best(gain), gainers = shares.filter(s => s[0] == null || s[L] - s[0] > 0.001).length;
   $("f-share").innerHTML = tr(`${TC[lead].name} takes <b>${F.pct(shares[lead][L], 0)}</b> of revenue. ` +
     (gain[gk] > 0.001 ? `${TC[gk].name} ${gainers === 1 ? "is the only one to gain" : "gained most"} since ${Y[0]}, ${F.pts(gain[gk])}.` : `Shares have barely moved since ${Y[0]}.`),
     `تستحوذ ${TC[lead].name} على <b>${F.pct(shares[lead][L], 0)}</b> من الإيرادات. ` +
     (gain[gk] > 0.001 ? `${TC[gk].name} هي ${gainers === 1 ? "الوحيدة التي زادت حصتها" : "صاحبة أكبر زيادة في الحصة"} منذ ${Y[0]}، بمقدار ${F.pts(gain[gk])}.` : `لم تتغير الحصص كثيراً منذ ${Y[0]}.`));
-  C.stack("#c-share", { years: Y, percent: true, height: 260, series: TC.map(c => ({ name: c.name, color: c.c, values: E[c.key].revenue })),
+  if (MANY) RK("share", null, F.pct, c => shares[TC.indexOf(c)]); else C.stack("#c-share", { years: Y, percent: true, height: 260, series: TC.map(c => ({ name: c.name, color: c.c, values: E[c.key].revenue })),
     tip: (v, s) => F.pct(s) + " · " + money(v) });
 
   const rL = last("roic"), rTop = best(rL), rBot = best(rL, -1);
@@ -551,7 +565,7 @@
     `${CO[rMv].name} moved most since ${Y[r0[rMv]]}, from ${F.pct(E[CO[rMv].key].roic[r0[rMv]])}.`,
     `أعلى عائد لدى ${CO[rTop].name} عند <b>${F.pct(rL[rTop])}</b>، والأدنى لدى ${CO[rBot].name} عند ${F.pct(rL[rBot])}. ` +
     `أكبر تغير منذ ${Y[r0[rMv]]} كان لدى ${CO[rMv].name}، من ${F.pct(E[CO[rMv].key].roic[r0[rMv]])} إلى ${F.pct(rL[rMv])}.`);
-  C.lines("#c-roicco", { years: Y, fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...CO.flatMap(c => E[c.key].roic).filter(v => v != null)),
+  if (MANY) RK("roicco", "roic", F.pct); else C.lines("#c-roicco", { years: Y, fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...CO.flatMap(c => E[c.key].roic).filter(v => v != null)),
     series: [...CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].roic })), { name: T1.ind, color: "#6f878c", values: I.roic, dash: "5 4", width: 1.75 }] });
 
   const items = CO.map(c => ({ name: c.name, color: c.c, a: E[c.key].roic[L], b: E[c.key].wacc[L] }));
@@ -573,12 +587,12 @@
   const emL = last("em"), eTop = best(emL), eBot = best(emL, -1);
   $("f-ebm").innerHTML = tr(`${CO[eTop].name} has the highest margin at <b>${F.pct(emL[eTop])}</b>, ${CO[eBot].name} the lowest at ${F.pct(emL[eBot])}.`,
     `أعلى هامش لدى ${CO[eTop].name} عند <b>${F.pct(emL[eTop])}</b>، والأدنى لدى ${CO[eBot].name} عند ${F.pct(emL[eBot])}.`);
-  C.lines("#c-ebm", { years: Y, fmt: F.pct, axisFmt: F.pct0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].em })) });
+  if (MANY) RK("ebm", "em", F.pct); else C.lines("#c-ebm", { years: Y, fmt: F.pct, axisFmt: F.pct0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].em })) });
 
   const cxL = last("capexpct"), cTop = best(cxL), cBot = best(cxL, -1);
   $("f-cxi").innerHTML = tr(`${CO[cTop].name} spent the most against revenue in ${Y[L]}, <b>${F.pct(cxL[cTop])}</b>; ${CO[cBot].name} the least, ${F.pct(cxL[cBot])}.`,
     `أعلى إنفاق نسبةً إلى الإيرادات في ${Y[L]} لدى ${CO[cTop].name} عند <b>${F.pct(cxL[cTop])}</b>، والأدنى لدى ${CO[cBot].name} عند ${F.pct(cxL[cBot])}.`);
-  C.lines("#c-cxi", { years: Y, fmt: F.pct, axisFmt: F.pct0, min: 0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].capexpct })) });
+  if (MANY) RK("cxi", "capexpct", F.pct); else C.lines("#c-cxi", { years: Y, fmt: F.pct, axisFmt: F.pct0, min: 0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].capexpct })) });
 
   if (LINE) {
     const k = LINE.key, f = FMT[LINE.fmt], vL = last(k), t = best(vL), b = best(vL, -1), none = CO.filter((c, i) => vL[i] == null).map(c => c.name);
@@ -586,7 +600,7 @@
       (none.length ? ` ${listOf(none)} ${none.length > 1 ? "do" : "does"} not disclose it.` : ""),
       `الأعلى ${CO[t].name} عند <b>${f(vL[t])}</b>، والأدنى ${CO[b].name} عند ${f(vL[b])}.` + (none.length ? ` لا تفصح ${listOf(none)} عن هذا الرقم.` : ""));
     // A dot marks each year for a company with a single year to show.
-    C.lines("#c-cl", { years: Y, fmt: f, axisFmt: LINE.fmt.startsWith("pct") ? F.pct0 : LINE.fmt === "n0" ? F.int : LINE.fmt === "msar" ? v => F.n(v / 1e6, 0) + tr("M", "") : v => F.n(v / 1000, 0) + tr("k", ""), min: 0,
+    if (MANY) RK("cl", k, f); else C.lines("#c-cl", { years: Y, fmt: f, axisFmt: LINE.fmt.startsWith("pct") ? F.pct0 : LINE.fmt === "n0" ? F.int : LINE.fmt === "msar" ? v => F.n(v / 1e6, 0) + tr("M", "") : v => F.n(v / 1000, 0) + tr("k", ""), min: 0,
       series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key][k] || [] })) });
   }
 
@@ -595,7 +609,7 @@
   $("f-evco").innerHTML = priced === 1 && CO.length === 2 ? tr(`${CO[vT].name} trades at <b>${F.x(evL[vT])}</b> EBITDA. ${CO[1 - vT].name}'s EBITDA is negative, so it has no multiple.`,
     `تُقيَّم ${CO[vT].name} عند <b>${F.x(evL[vT])}</b> من EBITDA. أما ${CO[1 - vT].name} فقيمة EBITDA لديها سالبة، فلا مكرر لها.`) : tr(`${CO[vT].name} trades at the highest multiple, <b>${F.x(evL[vT])}</b> EBITDA; ${CO[vB].name} the lowest, ${F.x(evL[vB])}.`,
     `أعلى مكرر لدى ${CO[vT].name} عند <b>${F.x(evL[vT])}</b> من EBITDA، والأدنى لدى ${CO[vB].name} عند ${F.x(evL[vB])}.`);
-  C.lines("#c-evco", { years: Y, fmt: F.x, axisFmt: v => F.n(v, v % 1 ? 1 : 0) + "x", min: 0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].ev_ebitda })) });
+  if (MANY) RK("evco", "ev_ebitda", F.x); else C.lines("#c-evco", { years: Y, fmt: F.x, axisFmt: v => F.n(v, v % 1 ? 1 : 0) + "x", min: 0, series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].ev_ebitda })) });
 
   const pays = CO.map(c => ({ c, f: E[c.key].fcf[L], d: E[c.key].divs[L] }));
   const negF = pays.filter(p => p.f <= 0 && p.d > 0), over = pays.filter(p => p.f > 0 && p.d > p.f), none = pays.filter(p => !p.d);
@@ -613,7 +627,8 @@
     if (cov.length) parts.push(`${listOf(cov.map((p, i) => `${p.c.name}${i ? "" : " paid"} ${F.pct(p.d / p.f, 0)}`))} of free cash flow`);
   }
   $("f-cash").innerHTML = parts.length ? parts.join(tr("; ", ". ")) + "." : "";
-  C.grouped("#c-cash", { years: CO.map(c => c.name), fmt: money, labelAll: true, label: v => F.n(v, 0), height: 230,
+  if (MANY) C.rank("#c-cash", { pair: true, fmt: F.amt, tip: money, colors: ["#a9bcc0", "#33484c"], names: [T1.fcf, T1.dv], items: pays.map(p => ({ name: p.c.name, v: p.f, v2: p.d })) });
+  else C.grouped("#c-cash", { years: CO.map(c => c.name), fmt: money, labelAll: true, label: F.amt, height: 230,
     series: [{ name: T1.fcf, color: "#a9bcc0", values: pays.map(p => p.f) }, { name: T1.dv, color: "#33484c", values: pays.map(p => p.d) }],
     extraTip: i => pays[i].f > 0 ? [{ k: tr("Paid out", "المدفوع"), v: F.pct(pays[i].d / pays[i].f, 0) + tr(" of FCF", " من التدفق الحر") }] : [] });
   legend("cash", [["#a9bcc0", T1.fcf], ["#33484c", T1.dv]]);
@@ -672,10 +687,11 @@
     ops.forEach((o, j) => {
       if (!$("c-cop" + j)) return;
       op("cop" + j, e, t, o);
-      const v = e[o.key], i0 = v.findIndex(x => x != null), val = FMT[o.fmt];
-      $("f-cop" + j).innerHTML = v[L] == null ? tr(`Not disclosed for ${Y[L]}.`, `لم يُفصح عنه لعام ${Y[L]}.`) :
-        (i0 < L ? tr(`From ${val(v[i0])} in ${Y[i0]} to <b>${val(v[L])}</b>.`, `من ${val(v[i0])} في ${Y[i0]} إلى <b>${val(v[L])}</b>.`) : tr(`<b>${val(v[L])}</b> in ${Y[L]}.`, `<b>${val(v[L])}</b> في ${Y[L]}.`)) +
-        (o.strip && e[o.strip.key] && e[o.strip.key][L] != null ? ` ${stripName(o)}: ${stripTxt(o.strip.fmt, e[o.strip.key][L])}.` : "");
+      const v = e[o.key], i0 = v.findIndex(x => x != null), val = FMT[o.fmt], end = L;
+      const L1 = lastOf(v);
+      $("f-cop" + j).innerHTML = (i0 < L1 ? tr(`From ${val(v[i0])} in ${Y[i0]} to <b>${val(v[L1])}</b>${L1 < end ? " in " + Y[L1] : ""}.`, `من ${val(v[i0])} في ${Y[i0]} إلى <b>${val(v[L1])}</b>${L1 < end ? " في " + Y[L1] : ""}.`) : tr(`<b>${val(v[L1])}</b> in ${Y[L1]}.`, `<b>${val(v[L1])}</b> في ${Y[L1]}.`)) +
+        (o.strip && e[o.strip.key] && e[o.strip.key][L1] != null ? ` ${stripName(o)}: ${stripTxt(o.strip.fmt, e[o.strip.key][L1])}.` : "") +
+        (L1 < end ? tr(` Not published for ${Y[end]}.`, ` ولم يُنشر لعام ${Y[end]}.`) : "");
     });
     const cf = sum(e.fcf), cd = sum(e.divs);
     $("f-cfcf").innerHTML = tr(`Since ${Y[0]}: <b>${money(cf)}</b> of free cash flow, ` + (cd > 0 ? `${money(cd)} paid in dividends.` : `and no dividend paid.`) +

@@ -11,9 +11,9 @@
   const iso = s => AR ? "\u2066" + s + "\u2069" : s;
   const NA = AR ? "غير متاح" : "n/a";
   const PTS = AR ? " نقطة" : " pts";
-  const unit = (en, one, few, v) => {          // 108 مليارات, 275 مليار, 19.6 مليار
+  const unit = (en, one, few, v) => {
     if (!AR) return en;
-    const a = Math.abs(v), k = Math.round(a) % 100;
+    const a = Math.abs(v), k = Math.round(a) % 100;   // 108 ملايين, 275 مليون, 19.6 مليون
     return " " + (a >= 100 && k >= 3 && k <= 10 ? few : one);
   };
 
@@ -30,16 +30,15 @@
       const s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
       return iso((v < 0 ? MINUS : "") + s);
     },
-    // input in millions, never in billions where the currency's top unit is M
-    sar(m, cu = cur()) {
-      if (m == null) return NA;
-      const a = Math.abs(m);
-      if (a >= 1000 && cu.top !== "M") return F.n(m / 1000) + unit("B", "مليار", "مليارات", m / 1000);
-      return F.n(m) + unit("M", "مليون", "ملايين", m);
-    },
-    money(m, cu = cur()) { return AR ? F.sar(m, cu) + " " + cu.ar : cu.code + " " + F.sar(m, cu); },
+    // input in millions. One unit for the whole page: billions to one decimal
+    // or millions, as sector_data.py sets it. An amount too small to show in
+    // billions says so rather than printing 0.0.
+    big: () => !!window.TELECOM || (!!window.SECTOR && window.SECTOR.unit === "B"),
+    amt(m) { return !F.big() ? F.n(m, cur().top === "M" ? (Math.abs(m) >= 1000 ? 0 : 1) : undefined) : m && Math.abs(m) < 50 ? iso((m < 0 ? "-" : "") + "<0.1") : F.n(m / 1000, 1); },
+    sar(m) { return m == null ? NA : F.amt(m) + (F.big() ? unit("B", "مليار", "مليار", 0) : unit("M", "مليون", "ملايين", m)); },
+    money(m, cu = cur()) { return AR ? F.sar(m) + " " + cu.ar : cu.code + " " + F.sar(m); },
     sarFull(m) { return F.money(m); },
-    b(m) { return F.n(m / 1000); },           // billions, no unit
+    b(m) { return F.amt(m); },                // the page's unit, not printed
     pct(v, dp = 1) { return v == null ? NA : iso(F.n(v * 100, dp) + "%"); },
     pct0(v) { return F.pct(v, 0); },
     spct(v, dp = 1) { if (v == null) return NA; const r = +(v * 100).toFixed(dp); return iso(r === 0 ? F.n(0, dp) + "%" : (r > 0 ? "+" : "") + F.n(r, dp) + "%"); },
@@ -242,7 +241,7 @@
         const hit = el("rect", { x: pl + bw * i, y: pt - 10, width: bw, height: H - pt - pb + 10, class: "hit" }, svg);
         hit.addEventListener("mousemove", ev => {
           hl(svg, [g]);
-          const rows = o.series.map((s, k) => ({ k: s.name, c: s.color, v: (o.tip ? o.tip(segs[k], segs[k] / tot[i]) : F.sar(segs[k])) })).reverse();
+          const rows = o.series.map((s, k) => ({ k: s.name, c: s.color, none: s.values[i] == null, v: (o.tip ? o.tip(segs[k], segs[k] / tot[i]) : F.sar(segs[k])) })).filter(r => !r.none).reverse();
           if (!o.percent) rows.push({ k: AR ? "الإجمالي" : "Total", v: o.tip ? o.tip(tot[i], 1) : F.sar(tot[i]) });
           showTip(ev, yr, rows);
         });
@@ -357,7 +356,7 @@
       o.years.forEach((yr, i) => {
         const x0 = pl + bw * i + (bw - gw) / 2;
         const g = el("g", { class: "mk" }, svg);
-        let prev = null;
+        let prev = null, far = false;
         o.series.forEach((s, j) => {
           const v = s.values[i];
           if (v == null) return;
@@ -366,8 +365,8 @@
           if ((o.labelLast && i === n - 1) || o.labelAll) {
             const txt = o.label ? o.label(v) : F.b(v), wide = txt.replace(/[\u2066\u2069]/g, "").length * 6 > w + 4;
             let ly = v >= 0 ? y(v) - 5 : y(v) + 13;
-            if (wide && v >= 0 && prev != null && Math.abs(ly - prev) < 13) ly = Math.min(ly, prev - 13);   // narrow bars: stack the two labels
-            prev = v >= 0 ? ly : null;
+            if ((wide || far) && v >= 0 && prev != null && Math.abs(ly - prev) < 13) ly = Math.min(ly, prev - 13);   // narrow bars: stack the two labels
+            prev = v >= 0 ? ly : null; far = wide;
             el("text", { x: xx + w / 2, y: ly, "text-anchor": "middle", class: "lb sm" }, g, txt);
           }
         });
@@ -420,7 +419,7 @@
   // o: {items:[{name,color,a,b}], aName, bName, fmt}
   function dumbbell(host, o) {
     mount(host, (node, W) => {
-      const rh = 46, pr = AR ? 76 : 64, pt = 26;
+      const rh = o.items.length > 6 ? 34 : 46, pr = AR ? 76 : 64, pt = 26;
       const H = pt + o.items.length * rh + 16;
       const svg = svgRoot(node, W, H, o.aria);
       const nameW = Math.max(...o.items.map(it => { const t = el("text", { class: "lb" }, svg, it.name), n = t.getComputedTextLength(); t.remove(); return n; }));
@@ -451,5 +450,47 @@
     });
   }
 
-  window.Charts = { F, bars, stack, lines, grouped, split, dumbbell, showTip, hideTip };
+  // ---------- 7. Ranked rows: one measure for many companies ----------
+  // Five or more lines cannot be told apart, so the latest year is ranked and
+  // a thin mark shows where each company stood in its first year here.
+  // o: {items:[{name,color,v,was,wasYear}], fmt, year}; or two bars a row with
+  // o.pair: {items:[{name,v,v2}], colors:[a,b], names:[a,b]}
+  function rank(host, o) {
+    mount(host, (node, W) => {
+      const items = o.pair ? o.items : [...o.items].sort((p, q) => (q.v == null ? -1e9 : q.v) - (p.v == null ? -1e9 : p.v));
+      const rh = o.pair ? 34 : 28, pt = 8, H = pt + items.length * rh + 8;
+      const svg = svgRoot(node, W, H, o.aria);
+      const width = (s, cls) => { const t = el("text", { class: cls }, svg, s), n = t.getComputedTextLength(); t.remove(); return n; };
+      const nameW = Math.max(...items.map(it => width(it.name, "lb sm")));
+      const valW = Math.max(...items.flatMap(it => [it.v, it.v2]).map(v => width(o.fmt(v), "lb sm")));
+      const all = items.flatMap(it => [it.v, it.v2, it.was]).filter(v => v != null);
+      const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+      const pl = Math.ceil(nameW) + 12 + (lo < 0 ? Math.ceil(valW) + 8 : 0), pr = Math.ceil(valW) + 12;
+      const x = v => pl + (W - pl - pr) * (v - lo) / (hi - lo || 1);
+      items.forEach((it, i) => {
+        const cy = pt + i * rh + rh / 2, g = el("g", { class: "mk" }, svg);
+        el("text", { x: 0, y: cy + 4, class: "lb sm" }, g, it.name);
+        const bar = (v, y, h, fill) => {
+          if (v == null) { el("text", { x: x(0) + 6, y: y + h / 2 + 4, class: "ax" }, g, NA); return; }
+          el("rect", { x: Math.min(x(0), x(v)), y, width: Math.max(1.5, Math.abs(x(v) - x(0))), height: h, rx: 2, fill }, g);
+          const past = Math.max(x(v), it.was != null && !o.pair && v >= 0 ? x(it.was) : -1e9);
+          el("text", { x: v < 0 ? x(v) - 6 : past + 7, y: y + h / 2 + 4, "text-anchor": v < 0 ? "end" : null, class: "lb sm" }, g, o.fmt(v));
+        };
+        if (o.pair) { bar(it.v, cy - 14, 12, o.colors[0]); bar(it.v2, cy + 1, 12, o.colors[1]); }
+        else {
+          bar(it.v, cy - 8, 16, it.v < 0 ? "var(--neg)" : it.color);
+          if (it.was != null) el("rect", { x: x(it.was) - 1.5, y: cy - 11, width: 3, height: 22, rx: 1.5, fill: "var(--ink-2)" }, g);
+        }
+        const hit = el("rect", { x: 0, y: cy - rh / 2, width: W, height: rh, class: "hit" }, svg);
+        hit.addEventListener("mousemove", ev => {
+          hl(svg, [g]);
+          showTip(ev, it.name, o.pair ? [{ k: o.names[0], v: (o.tip || o.fmt)(it.v), c: o.colors[0] }, { k: o.names[1], v: (o.tip || o.fmt)(it.v2), c: o.colors[1] }]
+            : [{ k: o.year, v: o.fmt(it.v), c: it.color }, ...(it.was != null ? [{ k: it.wasYear, v: o.fmt(it.was) }] : [])]);
+        });
+      });
+      el("line", { x1: x(0), x2: x(0), y1: pt, y2: H - 8, class: "base" }, svg);
+    });
+  }
+
+  window.Charts = { F, bars, stack, lines, grouped, split, dumbbell, rank, showTip, hideTip };
 })();
