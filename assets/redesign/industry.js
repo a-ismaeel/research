@@ -102,7 +102,7 @@
     m1: v => F.n(v / 1e6, 1), bsar: v => money(v / 1e6), msar: v => inCur(F.n(v / 1e6, 1) + tr("M", " مليون")),
     mt: v => F.n(v / 1e6, 2) + tr("m tons", " مليون طن"), kt: v => F.n(v / 1000, 1) + tr("k tons a day", " ألف طن يومياً"),
     sar0: v => tr(CU.code + " " + F.int(v), F.int(v) + counted(v)), x: F.x,
-    cur1: v => inCur(F.n(v, 1)), cur3: v => inCur(F.n(v, 3)), n1: v => F.n(v, 1), n3: v => F.n(v, 3), mon: v => money(v),
+    cur1: v => inCur(F.n(v, 1)), cur3: v => inCur(F.n(v, 3)), n1: v => F.n(v, 1), n2: v => F.n(v, 2), n3: v => F.n(v, 3), mon: v => money(v),
   };
   // A strip value in a sentence: the strip itself drops the unit, prose cannot.
   const stripTxt = (f, v) => f === "m1" ? FMT.msar(v) : f === "k1" ? inCur(FMT.k(v)) : FMT[f](v);
@@ -296,7 +296,7 @@
       label: (v, s) => F.n(s * 100, 0), tip: (v, s) => M.optional && !v ? tr("not published", "غير منشور") : F.pct(s, 0) + " · " + money(v) });
     legend(id, parts.map(([k, n], j) => [tones[j % 4], n]));
     const i0 = ok.indexOf(true), sh = (k, i) => e[k][i] / parts.reduce((a, [kk]) => a + nz(e[kk][i]), 0);
-    return { i0, sh };
+    return { i0, i1: ok.lastIndexOf(true), sh };
   }
   function valuation(id, e, t) {
     C.bars("#c-" + id, { years: e.Y, values: e.ev_ebitda, color: t.soft, deep: t.line, name: tr("EV / EBITDA", "قيمة المنشأة / EBITDA"),
@@ -378,9 +378,10 @@
 
   // Share of revenue from the first line of the mix, now and at the start.
   const mixTxt = (m, e, M = MIX) => {
-    const [k0, n0] = M.parts[0], a = F.pct(m.sh(k0, e.Y.length - 1), 0), b = F.pct(m.sh(k0, m.i0), 0), y = e.Y[m.i0], more = m.i0 < e.Y.length - 1;
-    return tr(`${n0} ${n0.endsWith("s") ? "are" : "is"} <b>${a}</b> of revenue${more ? `, against ${b} in ${y}` : ""}.`,
-      `حصة ${n0} من الإيرادات <b>${a}</b>${more ? `، مقابل ${b} في ${y}` : ""}.`);
+    const [k0, n0] = M.parts[0], a = F.pct(m.sh(k0, m.i1), 0), b = F.pct(m.sh(k0, m.i0), 0), y = e.Y[m.i0], more = m.i0 < m.i1,
+      late = m.i1 < e.Y.length - 1 ? e.Y[m.i1] : null;   // the split stopped being published
+    return tr(`${n0} ${n0.endsWith("s") ? "are" : "is"} <b>${a}</b> of revenue${late ? ` in ${late}` : ""}${more ? `, against ${b} in ${y}` : ""}.`,
+      `حصة ${n0} من الإيرادات <b>${a}</b>${late ? ` في ${late}` : ""}${more ? `، مقابل ${b} في ${y}` : ""}.`);
   };
   if (SOLO && $("c-mix")) {
     const m = mixChart("mix", I, T.ind);
@@ -451,9 +452,9 @@
   (S.extra || []).forEach(x => {
     const id = "#c-" + x.id, series = (x.series || []).map(([k, name, t]) => ({ name: w(name), color: TONE[t], values: I[k], width: 2.5 }));
     if (x.kind === "stack") C.stack(id, { years: Y, series, label: v => F.n(v), totalLabel: v => F.n(v), tip: v => money(v) });
-    else if (x.kind === "lines") C.lines(id, { years: Y, series, min: 0, fmt: FMT[x.fmt], axisFmt: v => F.n(v, 0) });
+    else if (x.kind === "lines") C.lines(id, { years: Y, series, min: Math.min(0, ...series.flatMap(s => s.values).filter(v => v != null)), fmt: FMT[x.fmt], axisFmt: v => F.n(v, x.axis || 0) });
     else C.bars(id, { years: Y, values: I[x.key], color: IND.soft, deep: IND.c, name: w(x.name), label: FMT[x.fmt], tip: FMT[x.tip],
-      strips: x.strips.map(([k, name]) => ({ name: w(name), values: I[k], fmt: FMT[x.fmt], color: () => "var(--ink-2)" })) });
+      strips: x.strips.map(([k, name, f]) => ({ name: w(name), values: I[k], fmt: FMT[f || x.fmt], color: () => "var(--ink-2)" })) });
     if (x.kind !== "bars") legend(x.id, series.map(s => [s.color, s.name]));
   });
   // Sentences the sector writes itself, where the shared one would mislead.

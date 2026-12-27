@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bahrain Bourse industries | aismaeel research</title>
-<link rel="stylesheet" href="../assets/redesign/style.css?v=50f2d1ac">
+<link rel="stylesheet" href="../assets/redesign/style.css?v=39f68238">
 <meta name="description" content="Bahrain Bourse, industry by industry: what the listed companies earn, what they earn it on and what that capital costs.">
 <link rel="canonical" href="https://research.aismaeel.com/bh/">
 <meta property="og:type" content="website">
@@ -89,13 +89,20 @@
 </main>
 <footer class="foot"><div class="wrap"><p class="fnav"><a href="../index.html">Markets</a><a href="../sa/">Saudi industries</a><a href="../bh/">Bahrain industries</a><a href="../methodology/">Methodology</a><a href="https://aismaeel.substack.com/subscribe">Substack</a></p><p>Built and maintained by Abdulla Ismaeel. FMVA, AFM, MSc Finance. <a href="https://research.aismaeel.com/index.html#about">More</a> · <a href="https://aismaeel.com" rel="me">aismaeel.com</a></p><p>This site publishes independent financial-statement analysis for research and educational purposes. It is not investment advice, not a solicitation to buy or sell any security, and not a substitute for professional financial advice. Figures are derived from published audited financial statements and may contain errors of transcription or interpretation. No buy, sell or hold recommendation is made anywhere on this site. Findings are the author&#x27;s own reading of the evidence at the stated date. Readers should do their own work.</p></div></footer>
 
-<script src="../assets/redesign/bh-mills-data.js?v=50f2d1ac"></script>
-<script src="../assets/redesign/charts.js?v=50f2d1ac"></script>
+<script src="../assets/redesign/bh-aluminum-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-consumer-goods-distribution-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-hospitality-and-tourism-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-poultry-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-restaurants-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-business-services-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-media-and-entertainment-data.js?v=39f68238"></script>
+<script src="../assets/redesign/bh-mills-data.js?v=39f68238"></script>
+<script src="../assets/redesign/charts.js?v=39f68238"></script>
 <script>
 (function () {
   const C = Charts, F = C.F;
-  const PUB = [{"slug": "bh-mills", "path": "bh/mills", "name": "Mills", "companies": 1, "lede": "One listed flour mill that sells below cost, with the Government paying the difference."}];
-  const QUEUE = [{"name": "Aluminum", "companies": 1}, {"name": "Banks", "companies": 9}, {"name": "Business Services", "companies": 1}, {"name": "Commercial Real Estate", "companies": 2}, {"name": "Consumer Finance", "companies": 1}, {"name": "Consumer Goods Distribution", "companies": 2}, {"name": "Hospitality & Tourism", "companies": 2}, {"name": "Insurance", "companies": 5}, {"name": "Investment Holdings", "companies": 4}, {"name": "Media and Entertainment", "companies": 1}, {"name": "Ports & Marine", "companies": 2}, {"name": "Poultry", "companies": 1}, {"name": "Restaurants", "companies": 2}, {"name": "Roads & Parking", "companies": 1}, {"name": "Telecom", "companies": 2}, {"name": "Travel Retail", "companies": 1}];
+  const PUB = [{"slug": "bh-aluminum", "path": "bh/aluminum", "name": "Aluminum", "companies": 1, "lede": "One smelter making about 1.6 million tons a year."}, {"slug": "bh-consumer-goods-distribution", "path": "bh/consumer-goods-distribution", "name": "Consumer Goods Distribution", "companies": 2, "lede": "Two importers of food and drink that also run shops, a dairy and a hotel."}, {"slug": "bh-hospitality-and-tourism", "path": "bh/hospitality-and-tourism", "name": "Hospitality & Tourism", "companies": 2, "lede": "Two hotel owners that together hold two thirds of a drinks business."}, {"slug": "bh-poultry", "path": "bh/poultry", "name": "Poultry", "companies": 1, "lede": "One company that hatches chicks, mills feed and packs chicken."}, {"slug": "bh-restaurants", "path": "bh/restaurants", "name": "Restaurants", "companies": 2, "lede": "Two restaurant companies, one of them nine tenths of the sales."}, {"slug": "bh-business-services", "path": "bh/business-services", "name": "Business Services", "companies": 1, "lede": "One call center company, listed in February 2026."}, {"slug": "bh-media-and-entertainment", "path": "bh/media-and-entertainment", "name": "Media and Entertainment", "companies": 1, "lede": "One cinema company whose investments are many times larger than its cinemas."}, {"slug": "bh-mills", "path": "bh/mills", "name": "Mills", "companies": 1, "lede": "One listed flour mill that sells below cost, with the Government paying the difference."}];
+  const QUEUE = [{"name": "Banks", "companies": 9}, {"name": "Commercial Real Estate", "companies": 2}, {"name": "Consumer Finance", "companies": 1}, {"name": "Insurance", "companies": 5}, {"name": "Investment Holdings", "companies": 4}, {"name": "Ports & Marine", "companies": 2}, {"name": "Roads & Parking", "companies": 1}, {"name": "Telecom", "companies": 2}, {"name": "Travel Retail", "companies": 1}];
   const AR = document.documentElement.lang === "ar", tr = (en, ar) => AR ? ar : en;
   const NAMES = {};                       // company key -> Arabic name
   const name = c => AR ? NAMES[c.key] : c.name;

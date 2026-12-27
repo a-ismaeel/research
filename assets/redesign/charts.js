@@ -34,7 +34,7 @@
     // or millions, as sector_data.py sets it. An amount too small to show in
     // billions says so rather than printing 0.0.
     big: () => !!window.TELECOM || (!!window.SECTOR && window.SECTOR.unit === "B"),
-    amt(m) { return !F.big() ? F.n(m, cur().top === "M" ? (Math.abs(m) >= 1000 ? 0 : 1) : undefined) : m && Math.abs(m) < 50 ? iso((m < 0 ? "-" : "") + "<0.1") : F.n(m / 1000, 1); },
+    amt(m) { return !F.big() ? F.n(m, cur().top === "M" ? (Math.abs(m) >= 1000 ? 0 : cur().dp || 1) : undefined) : m && Math.abs(m) < 50 ? iso((m < 0 ? "-" : "") + "<0.1") : F.n(m / 1000, 1); },
     sar(m) { return m == null ? NA : F.amt(m) + (F.big() ? unit("B", "مليار", "مليار", 0) : unit("M", "مليون", "ملايين", m)); },
     money(m, cu = cur()) { return AR ? F.sar(m) + " " + cu.ar : cu.code + " " + F.sar(m); },
     sarFull(m) { return F.money(m); },
