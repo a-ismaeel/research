@@ -17,6 +17,11 @@
     return " " + (a >= 100 && k >= 3 && k <= 10 ? few : one);
   };
 
+  // The page's currency comes with its data (config.MARKETS). The telecom page
+  // has its own script and data, and reads in riyals.
+  const RIYAL = { code: "SAR", top: "B", ar: "ريال" };
+  const cur = () => (window.SECTOR && window.SECTOR.currency) || RIYAL;
+
   // ---------- number formats (site policy: B / M, plain hyphen) ----------
   const F = {
     n(v, dp) {
@@ -25,15 +30,16 @@
       const s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
       return iso((v < 0 ? MINUS : "") + s);
     },
-    // input SAR millions
-    sar(m) {
+    // input in millions, never in billions where the currency's top unit is M
+    sar(m, cu = cur()) {
       if (m == null) return NA;
       const a = Math.abs(m);
-      if (a >= 1000) return F.n(m / 1000) + unit("B", "مليار", "مليارات", m / 1000);
+      if (a >= 1000 && cu.top !== "M") return F.n(m / 1000) + unit("B", "مليار", "مليارات", m / 1000);
       return F.n(m) + unit("M", "مليون", "ملايين", m);
     },
-    sarFull(m) { return AR ? F.sar(m) + " ريال" : "SAR " + F.sar(m); },
-    b(m) { return F.n(m / 1000); },           // SAR billions, no unit
+    money(m, cu = cur()) { return AR ? F.sar(m, cu) + " " + cu.ar : cu.code + " " + F.sar(m, cu); },
+    sarFull(m) { return F.money(m); },
+    b(m) { return F.n(m / 1000); },           // billions, no unit
     pct(v, dp = 1) { return v == null ? NA : iso(F.n(v * 100, dp) + "%"); },
     pct0(v) { return F.pct(v, 0); },
     spct(v, dp = 1) { if (v == null) return NA; const r = +(v * 100).toFixed(dp); return iso(r === 0 ? F.n(0, dp) + "%" : (r > 0 ? "+" : "") + F.n(r, dp) + "%"); },
@@ -379,7 +385,7 @@
     });
   }
 
-  // ---------- 5. Horizontal 100% split rows ("where each SAR 100 goes") ----------
+  // ---------- 5. Horizontal 100% split rows ("where each 100 goes") ----------
   // o: {rows:[{label, parts:[{name,color,value}]}], fmt, height per row}
   function split(host, o) {
     mount(host, (node, W) => {

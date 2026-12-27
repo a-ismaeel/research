@@ -283,6 +283,8 @@ html[lang="ar"] .say p{line-height:1.7}
 html[lang="ar"] .kpi .l,html[lang="ar"] .mini h4{font-size:13px}
 html[lang="ar"] .kpi .v{line-height:1.3}
 html[lang="ar"] .kpi .v small{margin:0 4px 0 0}
+.kpi .v.long{white-space:normal}
+.kpi .v.long small{display:inline-block;white-space:nowrap;font-size:11.5px}
 html[lang="ar"] .tier{padding:8px 8px 8px 14px}
 @media (max-width:640px){html[lang="ar"] .tier{padding:7px 7px 7px 10px}}
 @media (max-width:480px){html[lang="ar"] .tier{padding:7px 10px}}
