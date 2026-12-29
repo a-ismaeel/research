@@ -237,10 +237,10 @@
       { l: tr("ROIC", "العائد على رأس المال"), v: F.n(e.roic[L] * 100), u: "%", dv: e.wacc[L] == null ? null : e.roic[L] - e.wacc[L], kind: "spread" },
     ];
     if (S.kpi && e[S.kpi.key] && e[S.kpi.key][L] != null) {
-      const k = S.kpi, v = e[k.key][L];
+      const k = S.kpi, v = e[k.key][L], share = k.fmt === "pct" || k.fmt === "pct0";
       const [n, unit] = k.fmt === "mt" ? [F.n(v / 1e6, 2), tr("m tons", "مليون طن")] : k.fmt === "kt" ? [F.n(v / 1000, 1), tr("k t/day", "ألف طن/يوم")]
-        : k.fmt === "k" ? [F.n(v / 1000, 1), tr("k", "ألف")] : k.fmt === "m" ? [F.n(v / 1e6, 1), tr("m", "مليون")] : k.fmt === "bsar" || k.fmt === "mon" ? (({ v, u }) => [v, u])(amt(k.fmt === "mon" ? v : v / 1e6)) : [F.n(v), ""];
-      tiles.push({ l: w(k.l), v: n, u: unit, dv: d(v, e[k.key][P]), kind: "pct" });
+        : k.fmt === "k" ? [F.n(v / 1000, 1), tr("k", "ألف")] : k.fmt === "m" ? [F.n(v / 1e6, 1), tr("m", "مليون")] : k.fmt === "bsar" || k.fmt === "mon" ? (({ v, u }) => [v, u])(amt(k.fmt === "mon" ? v : v / 1e6)) : share ? [F.n(v * 100, k.fmt === "pct0" ? 0 : 1), "%"] : [k.fmt === "count" ? F.int(v) : F.n(v), ""];
+      tiles.push({ l: w(k.l), v: n, u: unit, dv: share ? (e[k.key][P] == null ? null : v - e[k.key][P]) : d(v, e[k.key][P]), kind: share ? "pts" : "pct" });
     }
     host.innerHTML = tiles.map(t => {
       const cls = t.dv == null || Math.abs(t.dv) < 0.0005 ? "flat" : t.dv > 0 ? "up" : "dn";
@@ -312,7 +312,8 @@
   // ================= PART 1 =================
   kpis($("ind-kpis"), I);
   const gs = I.like.slice(1).filter(v => v != null);
-  const gAvg = gs.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, gs.length - 1);
+  const gRaw = gs.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, gs.length - 1);
+  const gAvg = Math.abs(gRaw) < 0.005 ? Math.abs(gRaw) : gRaw;   // never prints -0%
   const P1 = L - 1;
   const pace = I.g[L] > gAvg + 0.01 ? 1 : I.g[L] < gAvg - 0.01 ? -1 : 0;
   $("f-rev").innerHTML = tr(`Revenue has compounded <b>${F.pct(cagr(I.revenue.slice(Y1)))}</b> a year since ${Y[Y1]}${Y1 ? `, the first year ${nm} companies are in` : ""}. ` +
@@ -320,11 +321,13 @@
     `نمت الإيرادات بمعدل سنوي مركب قدره <b>${F.pct(cagr(I.revenue.slice(Y1)))}</b> منذ ${Y[Y1]}${Y1 ? "، أول عام يضم كل الشركات" : ""}. بلغ النمو ${F.pct(I.g[L])} في ${Y[L]}، وهو ${["أبطأ من", "قريب من", "أسرع من"][pace + 1]} ${gs.length === 2 ? `نمو ${Y[P1]} البالغ` : "متوسط الأعوام السابقة البالغ"} ${F.pct(gAvg, 0)}.`);
   revenue("rev", I, T.ind);
 
-  const emD = I.em[L] - I.em[0];
+  // The first year a measure exists: a company can publish revenue alone at first.
+  const from = a => Math.max(0, a.findIndex(v => v != null)), emAt = from(I.em), roicAt = from(I.roic), debtAt = from(I.debtshare);
+  const emD = I.em[L] - I.em[emAt];
   $("f-mrg").innerHTML = tr(`EBITDA margin is <b>${F.pct(I.em[L])}</b>, ` +
-    (Math.abs(emD) < 0.005 ? `about where it was in ${Y[0]}.` : `${emD > 0 ? "up" : "down"} from ${F.pct(I.em[0])} in ${Y[0]}.`) +
+    (Math.abs(emD) < 0.005 ? `about where it was in ${Y[emAt]}.` : `${emD > 0 ? "up" : "down"} from ${F.pct(I.em[emAt])} in ${Y[emAt]}.`) +
     ` Net margin ${F.pct(I.nm[L])}.`,
-    `يبلغ هامش EBITDA <b>${F.pct(I.em[L])}</b>، ${Math.abs(emD) < 0.005 ? `وهو قريب من مستواه في ${Y[0]}` : `${emD > 0 ? "ارتفاعاً" : "انخفاضاً"} من ${F.pct(I.em[0])} في ${Y[0]}`}. هامش صافي الربح ${F.pct(I.nm[L])}.`);
+    `يبلغ هامش EBITDA <b>${F.pct(I.em[L])}</b>، ${Math.abs(emD) < 0.005 ? `وهو قريب من مستواه في ${Y[emAt]}` : `${emD > 0 ? "ارتفاعاً" : "انخفاضاً"} من ${F.pct(I.em[emAt])} في ${Y[emAt]}`}. هامش صافي الربح ${F.pct(I.nm[L])}.`);
   margins("mrg", I, T.ind);
 
   // Normally 100 of revenue. "per100" names money that comes on top of it (a
@@ -408,8 +411,8 @@
       `العائد أعلى من تكلفته في ${up === 1 ? "عام واحد" : up} من ${ofYears(k.length)}${k.length < n ? ` منذ ${yw}، أول عام له تقدير للتكلفة` : ""}.`);
   };
   $("f-roic").innerHTML = I.wacc[L] == null
-    ? tr(`ROIC is <b>${F.pct(I.roic[L])}</b>, against ${F.pct(I.roic[0])} in ${Y[0]}. There is no estimate of the cost of capital yet.`,
-      `يبلغ العائد <b>${F.pct(I.roic[L])}</b>، مقابل ${F.pct(I.roic[0])} في ${Y[0]}. ولا يوجد تقدير لتكلفة رأس المال بعد.`)
+    ? tr(`ROIC is <b>${F.pct(I.roic[L])}</b>, against ${F.pct(I.roic[roicAt])} in ${Y[roicAt]}. There is no estimate of the cost of capital yet.`,
+      `يبلغ العائد <b>${F.pct(I.roic[L])}</b>، مقابل ${F.pct(I.roic[roicAt])} في ${Y[roicAt]}. ولا يوجد تقدير لتكلفة رأس المال بعد.`)
     : tr(`ROIC is <b>${F.pct(I.roic[L])}</b> against the cost of capital of ${F.pct(I.wacc[L])}, a spread of ${F.pts(spread[L])}. `,
     `يبلغ العائد <b>${F.pct(I.roic[L])}</b> مقابل تكلفة رأس مال قدرها ${F.pct(I.wacc[L])}، بفارق ${F.pts(spread[L])}. `) + record(I);
   roic("roic", I, T.ind);
@@ -432,9 +435,9 @@
       ` منذ ${Y[0]}: ${money(sum(I.fcf))} من التدفق النقدي الحر، و${money(sum(I.divs))} توزيعات مدفوعة.`);
   fcf("fcf", I, T.ind);
 
-  $("f-cap").innerHTML = tr(`Debt is <b>${F.pct(I.debtshare[L], 0)}</b> of book capital, against ${F.pct(I.debtshare[0], 0)} in ${Y[0]}. ` +
+  $("f-cap").innerHTML = tr(`Debt is <b>${F.pct(I.debtshare[L], 0)}</b> of book capital, against ${F.pct(I.debtshare[debtAt], 0)} in ${Y[debtAt]}. ` +
     (I.int_cover[L] != null ? `Interest is covered ${F.n(I.int_cover[L], 1)} times.` : ""),
-    `يشكل الدين <b>${F.pct(I.debtshare[L], 0)}</b> من رأس المال الدفتري، مقابل ${F.pct(I.debtshare[0], 0)} في ${Y[0]}. ` +
+    `يشكل الدين <b>${F.pct(I.debtshare[L], 0)}</b> من رأس المال الدفتري، مقابل ${F.pct(I.debtshare[debtAt], 0)} في ${Y[debtAt]}. ` +
     (I.int_cover[L] != null ? `تغطية الفوائد: ${F.n(I.int_cover[L], 1)} مرة.` : ""));
   const dbt = tr("Interest-bearing debt", "الديون"), eqy = tr("Book equity", "حقوق الملكية الدفترية");
   C.stack("#c-cap", { years: Y, totalLabel: F.amt,
@@ -467,7 +470,7 @@
 
   // what to know first
   const notes = [];
-  if (S.dropped.length && !SOLO) notes.push(tr(`Industry figures start in ${Y[0]}, the first year ${nm} companies report, so a company joining the cohort never shows up as growth.` +
+  if (S.dropped.length && !SOLO && !Object.keys(JOINED).length) notes.push(tr(`Industry figures start in ${Y[0]}, the first year ${nm} companies report, so a company joining the cohort never shows up as growth.` +
       (S.history ? ` Longer company histories are in Part 3.` : ""),
     `تبدأ أرقام القطاع في ${Y[0]}، أول عام تتوفر فيه أرقام ${CO.length === 2 ? "الشركتين" : allAr}، حتى لا يظهر انضمام شركة جديدة كأنه نمو.` + (S.history ? ` التاريخ الأطول لكل شركة موجود في القسم 3.` : "")));
   // Who joined when, and what growth would have been without them.
@@ -520,12 +523,12 @@
   }
   if (Math.abs(emD) > 0.01)
     (emD > 0 ? good : bad).push([emD > 0 ? tr("Margins widened", "الهوامش اتسعت") : tr("Margins thinned", "الهوامش انخفضت"),
-      tr(`EBITDA margin ${emD > 0 ? "rose" : "fell"} from ${F.pct(I.em[0])} to ${F.pct(I.em[L])}.`, `${emD > 0 ? "ارتفع" : "انخفض"} هامش EBITDA من ${F.pct(I.em[0])} إلى ${F.pct(I.em[L])}.`)]);
+      tr(`EBITDA margin ${emD > 0 ? "rose" : "fell"} from ${F.pct(I.em[emAt])} to ${F.pct(I.em[L])}.`, `${emD > 0 ? "ارتفع" : "انخفض"} هامش EBITDA من ${F.pct(I.em[emAt])} إلى ${F.pct(I.em[L])}.`)]);
   if (S.finds && S.finds.fcf) { /* the sector says beside the chart why its cash flow does not read as usual */ }
   else if (fcfL <= 0) bad.push([tr("No free cash after investment", "لا نقد حر بعد الاستثمار"), tr(`Free cash flow was ${money(fcfL)} in ${Y[L]}.`, `بلغ التدفق النقدي الحر ${money(fcfL)} في ${Y[L]}.`)]);
   else if (dvL > fcfL) bad.push([tr("Payouts outran cash", "التوزيعات تجاوزت النقد"), tr(`Dividends paid were ${F.n(dvL / fcfL, 1)} times free cash flow.`, `بلغت التوزيعات المدفوعة ${timesAr(dvL / fcfL)} التدفق النقدي الحر.`)]);
   else if (dvL > 0) good.push([tr("Dividends are covered", "النقد يغطي التوزيعات"), tr(`Dividends took ${F.pct(dvL / fcfL, 0)} of free cash flow.`, `استهلكت التوزيعات ${F.pct(dvL / fcfL, 0)} من التدفق النقدي الحر.`)]);
-  if (I.debtshare[L] - I.debtshare[0] > 0.1) bad.push([tr("Leaning on debt", "اعتماد أكبر على الدين"), tr(`Debt rose from ${F.pct(I.debtshare[0], 0)} to ${F.pct(I.debtshare[L], 0)} of book capital.`, `ارتفع الدين من ${F.pct(I.debtshare[0], 0)} إلى ${F.pct(I.debtshare[L], 0)} من رأس المال الدفتري.`)]);
+  if (I.debtshare[L] - I.debtshare[debtAt] > 0.1) bad.push([tr("Leaning on debt", "اعتماد أكبر على الدين"), tr(`Debt rose from ${F.pct(I.debtshare[debtAt], 0)} to ${F.pct(I.debtshare[L], 0)} of book capital.`, `ارتفع الدين من ${F.pct(I.debtshare[debtAt], 0)} إلى ${F.pct(I.debtshare[L], 0)} من رأس المال الدفتري.`)]);
   else if (I.debtshare[L] < 0.35) good.push([tr("Light balance sheet", "ميزانية خفيفة الدين"), tr(`Debt is ${F.pct(I.debtshare[L], 0)} of book capital.`, `يشكل الدين ${F.pct(I.debtshare[L], 0)} من رأس المال الدفتري.`)]);
   $("takes").innerHTML = [...good.slice(0, 3).map(t => ["good", ...t]), ...bad.slice(0, 3).map(t => ["bad", ...t])]
     .map(([k, h, p]) => `<div class="take ${k === "bad" ? "bad" : ""}"><h4>${h}</h4><p>${p}</p></div>`).join("");
