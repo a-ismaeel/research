@@ -31,6 +31,9 @@
   // Companies that joined after the first year. Growth in that year counts
   // only the companies present on both sides wherever a sentence quotes it.
   const JOINED = S.joined || {}, MANY = CO.length > 4;
+  // Past six companies a ranked chart outgrows the box beside it, so in Part 2
+  // the commentary goes above and the chart takes the full width.
+  const BIG = CO.length > 6, TOP = 5;
   const TC = S.totals ? CO.filter(c => S.totals.includes(c.key)) : CO, inT = c => TC.includes(c);
   const $ = id => document.getElementById(id);
   // The market's currency: code and largest unit, and the Arabic forms.
@@ -126,6 +129,8 @@
   // Cards into a grid. With commentary: chart left, its box right. Without:
   // two charts a row, and the odd one out takes the full width.
   const wide = c => c.replace('class="card"', 'class="card wide"');
+  const above = cards => cards.map(c => { const id = c.match(/data-id="([^"]+)"/)[1];
+    return sayFor(id) ? `<div class="over wide"><div data-slot="${id}"></div>${c}</div>` : wide(c); }).join("");
   const grid = (cards, co) => {
     const id = c => c.match(/data-id="([^"]+)"/)[1];
     if (cards.some(c => sayFor(id(c), co))) return cards.map(c => sayFor(id(c), co) ? c + `<div data-slot="${id(c)}"></div>` : wide(c)).join("");
@@ -207,9 +212,9 @@
   <section class="part" id="compare">
     <div class="parth"><div>${part(2)}<h2>${tr("Side by side, <em>who leads on what</em>", "جنباً إلى جنب، <em>من يتقدم وفي ماذا</em>")}</h2>
       <p>${tr(`The same measures for each company. FY${Y[L]} first, then how the gaps opened.`, `المقاييس نفسها لكل شركة. عام ${Y[L]} أولاً، ثم كيف اتسعت الفجوات.`)}</p></div>
-      <div class="legend" style="margin:0">${CO.map(c => `<span><i style="background:${c.c}"></i>${c.name}</span>`).join("")}</div></div>
+      ${new Set(CO.map(c => c.c)).size > 1 ? `<div class="legend" style="margin:0">${CO.map(c => `<span><i style="background:${c.c}"></i>${c.name}</span>`).join("")}</div>` : ""}</div>
     <div class="board" id="board"></div>
-    <div class="grid" style="margin-top:14px">${grid(p2)}</div>
+    <div class="grid" style="margin-top:14px">${BIG ? above(p2) : grid(p2)}</div>
   </section>
   <section class="part" id="company">
     <div class="parth"><div>${part(3)}<h2>${tr("One company, ", "شركة واحدة، ")}<em>${S.history ? tr("year by year", "عاماً بعد عام") : tr(num(N) + " years", yearsAr(N))}</em></h2>
@@ -537,17 +542,32 @@
     { h: tr("EV / EBITDA", "قيمة المنشأة / EBITDA"), k: "ev_ebitda", f: F.x },
     ...(S.board || []).map(b => ({ h: w(b.h), k: b.key, f: FMT[b.fmt] })),
   ].slice(0, 8);
+  const MORE = [tr(`Show all ${CO.length}`, `عرض كل الشركات (${CO.length})`), tr(`Show top ${TOP}`, `عرض أعلى ${TOP} فقط`)];
   $("board").innerHTML = boardDef.map(b => {
     const vals = last(b.k), mx = Math.max(...vals.map(v => Math.abs(v || 0))) || 1;
-    return `<div class="mini"><h4>${b.h}</h4>` + CO.map((c, i) =>
-      `<div class="row"><span class="nm">${c.name}</span><span class="bar"><i style="width:${vals[i] == null ? 0 : Math.max(2, Math.abs(vals[i]) / mx * 100)}%;background:${vals[i] < 0 ? "var(--neg)" : c.c}"></i></span><b>${vals[i] == null ? tr("n/a", "غير متاح") : b.f(vals[i])}</b></div>`).join("") + `</div>`;
+    // Many companies: ranked, with the ones past the top five behind a button.
+    const order = CO.map((c, i) => i);
+    if (BIG) order.sort((p, q) => (vals[q] == null ? -Infinity : vals[q]) - (vals[p] == null ? -Infinity : vals[p]) || p - q);
+    return `<div class="mini"><h4>${b.h}</h4>` + order.map((i, n) => [CO[i], i, n]).map(([c, i, n]) =>
+      `<div class="row${BIG && n >= TOP ? " rest" : ""}"${BIG && n >= TOP ? " hidden" : ""}><span class="nm">${c.name}</span><span class="bar"><i style="width:${vals[i] == null ? 0 : Math.max(2, Math.abs(vals[i]) / mx * 100)}%;background:${vals[i] < 0 ? "var(--neg)" : c.c}"></i></span><b>${vals[i] == null ? tr("n/a", "غير متاح") : b.f(vals[i])}</b></div>`).join("") + (BIG ? `<button type="button" class="more" aria-expanded="false">${MORE[0]}</button>` : "") + `</div>`;
   }).join("");
+  // Cards on the same row open and close together, so none is left half empty.
+  if (BIG) $("board").addEventListener("click", ev => {
+    const b = ev.target.closest(".more");
+    if (!b) return;
+    const open = b.getAttribute("aria-expanded") !== "true", top = b.closest(".mini").offsetTop;
+    [...$("board").children].filter(m => m.offsetTop === top).forEach(m => {
+      m.querySelectorAll(".rest").forEach(r => { r.hidden = !open; });
+      const x = m.querySelector(".more");
+      x.setAttribute("aria-expanded", open); x.textContent = MORE[+open];
+    });
+  });
 
-  // Five or more companies: the latest year ranked, with a mark at the first.
+  // Five or more companies: the latest year ranked, with a pointer at the first.
   const RK = (id, key, fmt, get) => {
     C.rank("#c-" + id, { fmt, year: Y[L], items: CO.map(c => { const a = get ? get(c) : E[c.key][key], i0 = a.findIndex(v => v != null);
       return { name: c.name, color: c.c, v: a[L], was: i0 >= 0 && i0 < L ? a[i0] : null, wasYear: Y[i0] }; }) });
-    legend(id, [[CO[0].c, String(Y[L])], ["var(--ink-2)", tr("First year shown", "أول عام معروض")]]);
+    legend(id, [[CO[0].c, String(Y[L])], ["var(--ink-2)", tr("First year shown", "أول عام معروض"), "tri"]]);
   };
   const shares = TC.map(c => E[c.key].revenue.map((v, i) => v == null ? null : v / I.revenue[i]));
   const gain = shares.map(s => s[0] == null ? null : s[L] - s[0]);

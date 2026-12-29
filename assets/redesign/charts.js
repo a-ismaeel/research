@@ -453,36 +453,38 @@
 
   // ---------- 7. Ranked rows: one measure for many companies ----------
   // Five or more lines cannot be told apart, so the latest year is ranked and
-  // a thin mark shows where each company stood in its first year here.
+  // a small pointer under the bar shows where each company stood in its first
+  // year here. The value always follows the bar; the pointer has its own line,
+  // so the two cannot be read together.
   // o: {items:[{name,color,v,was,wasYear}], fmt, year}; or two bars a row with
   // o.pair: {items:[{name,v,v2}], colors:[a,b], names:[a,b]}
   function rank(host, o) {
     mount(host, (node, W) => {
       const items = o.pair ? o.items : [...o.items].sort((p, q) => (q.v == null ? -1e9 : q.v) - (p.v == null ? -1e9 : p.v));
-      const rh = o.pair ? 34 : 28, pt = 8, H = pt + items.length * rh + 8;
+      const rh = o.pair ? 34 : 36, pt = 8, lb = W > 700 ? "lb" : "lb sm", H = pt + items.length * rh + 8;
       const svg = svgRoot(node, W, H, o.aria);
       const width = (s, cls) => { const t = el("text", { class: cls }, svg, s), n = t.getComputedTextLength(); t.remove(); return n; };
-      const nameW = Math.max(...items.map(it => width(it.name, "lb sm")));
-      const valW = Math.max(...items.flatMap(it => [it.v, it.v2]).map(v => width(o.fmt(v), "lb sm")));
+      const nameW = Math.max(...items.map(it => width(it.name, lb)));
+      const valW = Math.max(...items.flatMap(it => [it.v, it.v2]).map(v => width(o.fmt(v), lb)));
       const all = items.flatMap(it => [it.v, it.v2, it.was]).filter(v => v != null);
       const lo = Math.min(0, ...all), hi = Math.max(0, ...all);
       const pl = Math.ceil(nameW) + 12 + (lo < 0 ? Math.ceil(valW) + 8 : 0), pr = Math.ceil(valW) + 12;
       const x = v => pl + (W - pl - pr) * (v - lo) / (hi - lo || 1);
       items.forEach((it, i) => {
-        const cy = pt + i * rh + rh / 2, g = el("g", { class: "mk" }, svg);
-        el("text", { x: 0, y: cy + 4, class: "lb sm" }, g, it.name);
+        const cy = pt + i * rh + (o.pair ? rh / 2 : rh / 2 - 4), g = el("g", { class: "mk" }, svg);
+        if (!o.pair && i) el("line", { x1: 0, x2: W, y1: pt + i * rh, y2: pt + i * rh, class: "gl" }, svg);
+        el("text", { x: 0, y: cy + 4, class: lb }, g, it.name);
         const bar = (v, y, h, fill) => {
           if (v == null) { el("text", { x: x(0) + 6, y: y + h / 2 + 4, class: "ax" }, g, NA); return; }
           el("rect", { x: Math.min(x(0), x(v)), y, width: Math.max(1.5, Math.abs(x(v) - x(0))), height: h, rx: 2, fill }, g);
-          const past = Math.max(x(v), it.was != null && !o.pair && v >= 0 ? x(it.was) : -1e9);
-          el("text", { x: v < 0 ? x(v) - 6 : past + 7, y: y + h / 2 + 4, "text-anchor": v < 0 ? "end" : null, class: "lb sm" }, g, o.fmt(v));
+          el("text", { x: v < 0 ? x(v) - 6 : x(v) + 7, y: y + h / 2 + 4, "text-anchor": v < 0 ? "end" : null, class: lb }, g, o.fmt(v));
         };
         if (o.pair) { bar(it.v, cy - 14, 12, o.colors[0]); bar(it.v2, cy + 1, 12, o.colors[1]); }
         else {
           bar(it.v, cy - 8, 16, it.v < 0 ? "var(--neg)" : it.color);
-          if (it.was != null) el("rect", { x: x(it.was) - 1.5, y: cy - 11, width: 3, height: 22, rx: 1.5, fill: "var(--ink-2)" }, g);
+          if (it.was != null) el("path", { d: `M${x(it.was)} ${cy + 9}l5 7h-10z`, fill: "var(--ink-2)" }, g);
         }
-        const hit = el("rect", { x: 0, y: cy - rh / 2, width: W, height: rh, class: "hit" }, svg);
+        const hit = el("rect", { x: 0, y: pt + i * rh, width: W, height: rh, class: "hit" }, svg);
         hit.addEventListener("mousemove", ev => {
           hl(svg, [g]);
           showTip(ev, it.name, o.pair ? [{ k: o.names[0], v: (o.tip || o.fmt)(it.v), c: o.colors[0] }, { k: o.names[1], v: (o.tip || o.fmt)(it.v2), c: o.colors[1] }]
