@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قطاعات بورصة البحرين | aismaeel research</title>
-<link rel="stylesheet" href="../../assets/redesign/style.css?v=28f11a6e">
+<link rel="stylesheet" href="../../assets/redesign/style.css?v=93e21eae">
 <meta name="description" content="قطاعات بورصة البحرين واحداً بعد آخر: إيرادات الشركات المدرجة وعائدها على رأس المال وتكلفته، بالرسوم والشرح.">
 <link rel="canonical" href="https://research.aismaeel.com/ar/bh/">
 <meta property="og:type" content="website">
@@ -76,100 +76,130 @@
 </div></header>
 
 <main class="wrap chooser">
-  <p class="step">الخطوة 2 من 3 · اختر القطاع</p>
-  <h1>بورصة البحرين، <em>18 قطاعاً</em>.</h1>
-  <p class="lede">كل قطاع نموذج يُبنى من القوائم المالية وتُطابق أرقامه قبل رسمه. وتُنشر القطاعات واحداً بعد آخر.</p>
-
-  <div class="pubs" id="pubs"></div>
+  <p class="step">الخطوة 2 من 4 · اختر القطاع الرئيسي</p>
+  <h1>بورصة البحرين، <em>9 قطاعات رئيسية</em>.</h1>
+  <p class="lede">18 قطاعاً، جميعها منشورة. اختر قطاعاً رئيسياً لعرض قطاعاته، أو انتقل إلى أي قطاع مباشرة.</p>
 
   <div class="indtools">
-    <input class="search" id="q" type="search" placeholder="ابحث عن قطاع" aria-label="ابحث عن قطاع">
-    <div class="legend-s" id="key"><span><i class="dot" style="background:var(--brand)"></i>منشور</span><span><i class="dot" style="background:var(--rule)"></i>قيد الانتظار</span></div>
+    <input class="search" id="q" type="search" autocomplete="off" placeholder="ابحث عن قطاع" aria-label="ابحث عن قطاع">
   </div>
-  <div id="lists"></div>
+  <div id="found" aria-live="polite" hidden></div>
+
+  <div class="pubs" id="sectors">
+    <section class="featured sector" id="energy-and-materials">
+      <div class="ft"><span class="pill on">قطاع واحد</span> <span class="npub">المنشور منها 1</span>
+        <h2><a href="energy-and-materials/">الطاقة والمواد <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/aluminum/"><span class="nm">الألمنيوم</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-energy-and-materials"></div><p class="note">قطاع واحد منشور.</p></div>
+    </section>
+    <section class="featured sector" id="consumer-and-retail">
+      <div class="ft"><span class="pill on">3 قطاعات</span> <span class="npub">المنشور منها 3</span>
+        <h2><a href="consumer-and-retail/">السلع الاستهلاكية والتجزئة <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/restaurants/"><span class="nm">المطاعم</span><span class="n">شركتان</span></a><a class="ind" href="../bh/travel-retail/"><span class="nm">الأسواق الحرة</span><span class="n">شركة واحدة</span></a><a class="ind" href="../bh/consumer-goods-distribution/"><span class="nm">توزيع السلع الاستهلاكية</span><span class="n">شركتان</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2019 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-consumer-and-retail"></div><p class="note">مجموع 3 قطاعات منشورة. يبدأ من 2019، أول عام تتوفر فيه أرقام كل الشركات.</p></div>
+    </section>
+    <section class="featured sector" id="financials">
+      <div class="ft"><span class="pill on">5 قطاعات</span> <span class="npub">المنشور منها 5</span>
+        <h2><a href="financials/">الخدمات المالية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/conventional-banks/"><span class="nm">البنوك التقليدية</span><span class="n">4 شركات</span></a><a class="ind" href="../bh/islamic-banks/"><span class="nm">البنوك الإسلامية</span><span class="n">5 شركات</span></a><a class="ind" href="../bh/insurance/"><span class="nm">التأمين</span><span class="n">5 شركات</span></a><a class="ind" href="../bh/non-bank-finance/"><span class="nm">التمويل غير المصرفي</span><span class="n">شركة واحدة</span></a><a class="ind" href="../bh/investment-holdings/"><span class="nm">الشركات القابضة الاستثمارية</span><span class="n">5 شركات</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-financials"></div><p class="note">مجموع 5 قطاعات منشورة. الإيرادات هنا هي الدخل التشغيلي للبنوك وشركات التمويل، وإيرادات التأمين لشركات التأمين، ومجموع الدخل لغيرها. تغيرت أسس المحاسبة أو نطاق الأعمال لدى بعض الشركات حتى 2024، لذلك لا تصح المقارنة تماماً مع الأعوام السابقة. يُحسب البحرين الإسلامي مرة واحدة، ضمن البحرين الوطني منذ 2020. لا تشمل الأرقام: بنك مسقط، إثمار، بيت التمويل الكويتي، التكافل الدولية، أريج، جي إف إتش.</p></div>
+    </section>
+    <section class="featured sector" id="transport-and-logistics">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="transport-and-logistics/">النقل والخدمات اللوجستية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/ports-and-marine/"><span class="nm">الموانئ والخدمات البحرية</span><span class="n">شركتان</span></a><a class="ind" href="../bh/roads-and-parking/"><span class="nm">الطرق والمواقف</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-transport-and-logistics"></div><p class="note">مجموع قطاعين منشورين.</p></div>
+    </section>
+    <section class="featured sector" id="food-production">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="food-production/">إنتاج الأغذية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/mills/"><span class="nm">المطاحن</span><span class="n">شركة واحدة</span></a><a class="ind" href="../bh/poultry/"><span class="nm">الدواجن</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-food-production"></div><p class="note">مجموع قطاعين منشورين.</p></div>
+    </section>
+    <section class="featured sector" id="industrials-and-services">
+      <div class="ft"><span class="pill on">قطاع واحد</span> <span class="npub">المنشور منها 1</span>
+        <h2><a href="industrials-and-services/">الصناعة والخدمات <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/manpower/"><span class="nm">القوى البشرية</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">الإيرادات، من 2020 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-industrials-and-services"></div><p class="note">قطاع واحد منشور.</p></div>
+    </section>
+    <section class="featured sector" id="real-estate">
+      <div class="ft"><span class="pill on">قطاع واحد</span> <span class="npub">المنشور منها 1</span>
+        <h2><a href="real-estate/">العقارات <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/commercial-real-estate/"><span class="nm">العقارات التجارية</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-real-estate"></div><p class="note">قطاع واحد منشور.</p></div>
+    </section>
+    <section class="featured sector" id="telecom-and-technology">
+      <div class="ft"><span class="pill on">قطاع واحد</span> <span class="npub">المنشور منها 1</span>
+        <h2><a href="telecom-and-technology/">الاتصالات والتقنية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/telecom/"><span class="nm">الاتصالات</span><span class="n">شركتان</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-telecom-and-technology"></div><p class="note">قطاع واحد منشور.</p></div>
+    </section>
+    <section class="featured sector" id="tourism-and-leisure">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="tourism-and-leisure/">السياحة والترفيه <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../bh/hospitality-and-tourism/"><span class="nm">الضيافة والسياحة</span><span class="n">شركتان</span></a><a class="ind" href="../bh/media-and-entertainment/"><span class="nm">الإعلام والترفيه</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بملايين الدنانير البحرينية</p><div class="chart" id="chart-tourism-and-leisure"></div><p class="note">مجموع قطاعين منشورين.</p></div>
+    </section>
+  </div>
 </main>
 <footer class="foot"><div class="wrap"><p class="fnav"><a href="../index.html">الأسواق</a><a href="../sa/">القطاعات السعودية</a><a href="../bh/">القطاعات البحرينية</a><a href="../qa/">القطاعات القطرية</a><a href="../kw/">القطاعات الكويتية</a><a href="../methodology/">المنهجية</a><a href="https://aismaeel.substack.com/subscribe">Substack</a></p><p>إعداد وتحديث عبدالله إسماعيل. <bdi>FMVA, AFM, MSc Finance</bdi>. <a href="../index.html#about">المزيد</a> · <a href="https://aismaeel.com" rel="me"><bdi>aismaeel.com</bdi></a></p><p>ينشر هذا الموقع تحليلاً مستقلاً للقوائم المالية لأغراض البحث والتعليم. وهو ليس نصيحة استثمارية، ولا دعوة إلى شراء أي ورقة مالية أو بيعها، ولا بديلاً عن الاستشارة المالية المتخصصة. الأرقام مستمدة من قوائم مالية منشورة ومدققة، وقد تتضمن أخطاء في النقل أو التفسير. ولا يقدم الموقع أي توصية بالشراء أو البيع أو الاحتفاظ. والنتائج هي قراءة الكاتب للأدلة في التاريخ المذكور، وعلى القارئ أن يجري بحثه الخاص.</p></div></footer>
 
-<script src="../../assets/redesign/bh-aluminum-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-consumer-goods-distribution-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-hospitality-and-tourism-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-poultry-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-restaurants-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-manpower-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-media-and-entertainment-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-mills-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-commercial-real-estate-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-ports-and-marine-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-roads-and-parking-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-telecom-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-travel-retail-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-conventional-banks-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-islamic-banks-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-non-bank-finance-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-insurance-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/bh-investment-holdings-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/charts.js?v=28f11a6e"></script>
+<script>window.SECTOR = {"unit": "M", "currency": {"code": "BHD", "top": "M", "ar": "دينار بحريني", "few": "دنانير بحرينية", "many": "ديناراً بحرينياً", "pl": "الدنانير البحرينية", "in_ar": "بالدينار", "full_ar": "بالدينار البحريني", "dp": 1}};</script>
+<script src="../../assets/redesign/charts.js?v=93e21eae"></script>
 <script>
 (function () {
-  const C = Charts, F = C.F;
-  const PUB = [{"slug": "bh-aluminum", "path": "bh/aluminum", "name": "الألمنيوم", "companies": 1, "lede": "مصهر ألمنيوم واحد، ويحدد السعر العالمي للمعدن أعوامه الجيدة."}, {"slug": "bh-consumer-goods-distribution", "path": "bh/consumer-goods-distribution", "name": "توزيع السلع الاستهلاكية", "companies": 2, "lede": "شركتان تستوردان الأغذية والمشروبات وتديران أيضاً متاجر ومصنع ألبان وفندقاً."}, {"slug": "bh-hospitality-and-tourism", "path": "bh/hospitality-and-tourism", "name": "الضيافة والسياحة", "companies": 2, "lede": "شركتان تملكان فنادق، وتملكان معاً ثلثي شركة لتوزيع المشروبات."}, {"slug": "bh-poultry", "path": "bh/poultry", "name": "الدواجن", "companies": 1, "lede": "شركة واحدة تفقس الصيصان وتطحن الأعلاف وتعبئ الدجاج."}, {"slug": "bh-restaurants", "path": "bh/restaurants", "name": "المطاعم", "companies": 2, "lede": "شركتا مطاعم، تحقق إحداهما تسعة أعشار المبيعات."}, {"slug": "bh-manpower", "path": "bh/manpower", "name": "القوى البشرية", "companies": 1, "lede": "شركة مراكز اتصال واحدة، أُدرجت في فبراير 2026."}, {"slug": "bh-media-and-entertainment", "path": "bh/media-and-entertainment", "name": "الإعلام والترفيه", "companies": 1, "lede": "شركة سينما واحدة، استثماراتها أكبر بكثير من دور السينما لديها."}, {"slug": "bh-mills", "path": "bh/mills", "name": "المطاحن", "companies": 1, "lede": "شركة مطاحن مدرجة واحدة تبيع بأقل من التكلفة، وتدفع الحكومة الفارق."}, {"slug": "bh-commercial-real-estate", "path": "bh/commercial-real-estate", "name": "العقارات التجارية", "companies": 1, "lede": "شركة واحدة تملك ثلاثة مجمعات تجارية ومبنى شقق فندقية. الإيجارات أقل مما كانت عليه قبل الجائحة، والعائد أدنى بكثير من تكلفة رأس المال."}, {"slug": "bh-ports-and-marine", "path": "bh/ports-and-marine", "name": "الموانئ والخدمات البحرية", "companies": 2, "lede": "شركة تدير الميناء الرئيسي وأخرى تصلح السفن. يستخدم الميناء نحو 40% من طاقته ويدفع أكثر من ربع إيراداته للحكومة، ومع ذلك يحقق ضعف تكلفة رأس ماله."}, {"slug": "bh-roads-and-parking", "path": "bh/roads-and-parking", "name": "الطرق والمواقف", "companies": 1, "lede": "شركة واحدة تدير مواقف سيارات عامة وتؤجر المحال المجاورة لها. تضاعفت المبيعات نحو ثلاث مرات منذ عام 2018، لكن خُمسي أرباحها ما زالا يأتيان من الودائع."}, {"slug": "bh-telecom", "path": "bh/telecom", "name": "الاتصالات", "companies": 2, "lede": "مشغلان، ويحقق أكبرهما أكثر من نصف إيراداته خارج البحرين. عاد النمو منذ عام 2022، لكنه يتطلب استثماراً أكبر."}, {"slug": "bh-travel-retail", "path": "bh/travel-retail", "name": "الأسواق الحرة", "companies": 1, "lede": "شركة كانت تدير متاجر المطار وتملك الآن 55% من الشركة التي تديرها. وإيراداتها اليوم حصة من الربح لا مبيعات متاجر."}, {"slug": "bh-conventional-banks", "path": "bh/conventional-banks", "name": "البنوك التقليدية", "companies": 4, "lede": "ثلاثة بنوك بحرينية، اثنان في السوق المحلي وثالث يمتد من العالم العربي إلى البرازيل."}, {"slug": "bh-islamic-banks", "path": "bh/islamic-banks", "name": "البنوك الإسلامية", "companies": 5, "lede": "ثلاثة بنوك إسلامية، أحدها نما بشراء أعمال منافسيه في البحرين."}, {"slug": "bh-non-bank-finance", "path": "bh/non-bank-finance", "name": "التمويل غير المصرفي", "companies": 1, "lede": "شركة إقراض لا تقبل الودائع وتبيع السيارات أيضاً، أمضت أعواماً في معالجة قروض متعثرة قديمة."}, {"slug": "bh-insurance", "path": "bh/insurance", "name": "التأمين", "companies": 5, "lede": "شركات تأمين يبقى لها القليل بعد المطالبات والعمولات وإعادة التأمين."}, {"slug": "bh-investment-holdings", "path": "bh/investment-holdings", "name": "الشركات القابضة الاستثمارية", "companies": 5, "lede": "أربع شركات قابضة صغيرة خسرت معاً في معظم الأعوام، وإلى جانبها مجموعة كبيرة."}];
-  const QUEUE = [];
-  const AR = document.documentElement.lang === "ar", tr = (en, ar) => AR ? ar : en;
-  const NAMES = {"albh": "ألبا", "bmmi": "بي إم إم آي", "trafco": "ترافكو", "ghg": "فنادق الخليج", "nhotel": "الفنادق الوطنية", "poltry": "دلمون للدواجن", "abraaj": "الأبراج", "family": "الترفيه العائلي", "silah": "صلة الخليج", "cineco": "سينيكو", "bfm": "البحرين لمطاحن الدقيق", "seef": "عقارات السيف", "apmtb": "إيه بي إم تيرمينالز", "basrec": "باسرك", "cpark": "أماكن", "beyon": "بيون", "zainbh": "زين البحرين", "dutyf": "البحرين للأسواق الحرة", "nbb": "البحرين الوطني", "bbk": "البحرين والكويت", "abc": "بنك ABC", "bmusc": "بنك مسقط", "salam": "بنك السلام", "bisb": "البحرين الإسلامي", "khaleeji": "خليجي بنك", "ithmr": "إثمار", "kfh": "بيت التمويل الكويتي", "bcfc": "البحرين للتسهيلات التجارية", "bkic": "البحرينية الكويتية للتأمين", "solid": "سوليدرتي البحرين", "bnh": "الوطنية القابضة", "takaful": "التكافل الدولية", "arig": "أريج", "esterad": "استيراد", "inovest": "إنوفست", "ugh": "الخليج المتحد القابضة", "ugic": "الخليج المتحدة للاستثمار", "gfh": "جي إف إتش"};                       // company key -> Arabic name
-  const name = c => AR ? NAMES[c.key] : c.name;
-  const count = n => AR ? (n === 1 ? "شركة واحدة" : n === 2 ? "شركتان" : n + (n <= 10 ? " شركات" : " شركة"))
-    : `${n} ${n === 1 ? "company" : "companies"}`;
-  // The lines drawn: every company, or on a finance page those in its totals.
-  const shown = S => S.kind === "finance" ? S.companies.filter(c => S.span[c.key]) : S.companies;
-  const short = n => AR ? count(n) : `${n} ${n === 1 ? "co" : "cos"}`;
-
-  document.getElementById("pubs").innerHTML = PUB.map(p => {
-    const S = window.SECTORS[p.slug], E = S.entities, I = E.industry, L = S.years.length - 1;
-    return `<a class="featured" href="../${p.path}/">
-      <div class="ft">
-        <span class="pill on">${count(S.companies.length)}</span>
-        <h2>${p.name}</h2>
-        <p>${p.lede}</p>
-        <div class="fstats">
-          ${S.kind === "finance" ? `<div><b>${F.money(I.revenue[L], S.currency)}</b>${tr(S.rev_name[0] + " FY" + S.years[L], S.rev_name[1] + " " + S.years[L])}</div>
-          <div><b>${F.pct(I.roe[L])}</b>${tr("return on equity", "العائد على حقوق المساهمين")}</div>
-          <div><b>${F.pct(I.coe[L])}</b>${tr("cost of equity", "تكلفة حقوق المساهمين")}</div>` : `
-          <div><b>${F.money(I.revenue[L], S.currency)}</b>${tr("revenue FY" + S.years[L] + (S.totals ? ", schools only" : ""), "إيرادات " + S.years[L] + (S.totals ? "، للمدارس فقط" : ""))}</div>
-          <div><b>${F.pct(I.roic[L])}</b>${S.totals ? tr("schools' ROIC", "عائد شركتي المدارس") : tr("industry ROIC", "عائد القطاع")}</div>
-          <div><b>${F.pct(I.wacc[L])}</b>${tr("cost of capital", "تكلفة رأس المال")}</div>`}
-        </div>
-      </div>
-      <div class="fv"><p class="cap">${S.kind === "finance" ? tr(`Return on equity, ${S.years[1]} to ${S.years[L]}`, `العائد على حقوق المساهمين، من ${S.years[1]} إلى ${S.years[L]}`) : tr(`Return on invested capital, ${S.years[0]} to ${S.years[L]}`, `العائد على رأس المال المستثمر، من ${S.years[0]} إلى ${S.years[L]}`)}</p><div class="chart" id="spark-${p.slug}"></div>
-        <div class="legend">${shown(S).map(c => `<span><i style="background:${c.c}"></i>${name(c)}</span>`).join("")}</div></div>
-    </a>`;
-  }).join("");
-  PUB.forEach(p => {
-    const S = window.SECTORS[p.slug];
-    if (S.kind === "finance") {
-      const co = shown(S), cut = c => S.entities[c.key].roe.slice(1);
-      C.lines("#spark-" + p.slug, { years: S.years.slice(1), fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...co.flatMap(cut).filter(v => v != null)), height: 170, labW: 52, endFmt: F.pct0, series: co.map(c => ({ name: "", color: c.c, values: cut(c) })) });
-      return;
-    }
-    C.lines("#spark-" + p.slug, { years: S.years, fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...S.entities.industry.roic.filter(v => v != null)), height: 170, labW: 52, endFmt: F.pct0,
-      series: S.companies.map(c => ({ name: "", color: c.c, values: S.entities[c.key].roic })) });
+  // Every industry in the country: name, companies as text, address where it is published.
+  const ALL = [{"name": "الألمنيوم", "find": "الألمنيوم", "n": "شركة واحدة", "path": "bh/aluminum"}, {"name": "المطاعم", "find": "المطاعم", "n": "شركتان", "path": "bh/restaurants"}, {"name": "الأسواق الحرة", "find": "الأسواق الحرة", "n": "شركة واحدة", "path": "bh/travel-retail"}, {"name": "توزيع السلع الاستهلاكية", "find": "توزيع السلع الاستهلاكية", "n": "شركتان", "path": "bh/consumer-goods-distribution"}, {"name": "البنوك التقليدية", "find": "البنوك التقليدية", "n": "4 شركات", "path": "bh/conventional-banks"}, {"name": "البنوك الإسلامية", "find": "البنوك الإسلامية", "n": "5 شركات", "path": "bh/islamic-banks"}, {"name": "التأمين", "find": "التأمين", "n": "5 شركات", "path": "bh/insurance"}, {"name": "التمويل غير المصرفي", "find": "التمويل غير المصرفي", "n": "شركة واحدة", "path": "bh/non-bank-finance"}, {"name": "الشركات القابضة الاستثمارية", "find": "الشركات القابضة الاستثمارية", "n": "5 شركات", "path": "bh/investment-holdings"}, {"name": "الموانئ والخدمات البحرية", "find": "الموانئ والخدمات البحرية", "n": "شركتان", "path": "bh/ports-and-marine"}, {"name": "الطرق والمواقف", "find": "الطرق والمواقف", "n": "شركة واحدة", "path": "bh/roads-and-parking"}, {"name": "المطاحن", "find": "المطاحن", "n": "شركة واحدة", "path": "bh/mills"}, {"name": "الدواجن", "find": "الدواجن", "n": "شركة واحدة", "path": "bh/poultry"}, {"name": "القوى البشرية", "find": "القوى البشرية", "n": "شركة واحدة", "path": "bh/manpower"}, {"name": "العقارات التجارية", "find": "العقارات التجارية", "n": "شركة واحدة", "path": "bh/commercial-real-estate"}, {"name": "الاتصالات", "find": "الاتصالات", "n": "شركتان", "path": "bh/telecom"}, {"name": "الضيافة والسياحة", "find": "الضيافة والسياحة", "n": "شركتان", "path": "bh/hospitality-and-tourism"}, {"name": "الإعلام والترفيه", "find": "الإعلام والترفيه", "n": "شركة واحدة", "path": "bh/media-and-entertainment"}];
+  const box = document.getElementById("q"), found = document.getElementById("found"), sectors = document.getElementById("sectors");
+  const card = i => i.path
+    ? `<a class="ind live" href="../${i.path}/"><span class="nm">${i.name}</span><span class="n">${i.n}</span></a>`
+    : `<div class="ind pending"><span class="nm">${i.name}</span><span class="n">${i.n}</span></div>`;
+  const group = (title, list) => list.length ? `<h2 class="grouph">${title} · ${list.length}</h2><div class="inds">${list.map(card).join("")}</div>` : "";
+  let hits = [];
+  function search() {
+    const q = box.value.trim().toLowerCase();
+    hits = q ? ALL.filter(i => i.find.toLowerCase().includes(q)) : [];
+    const live = hits.filter(i => i.path);
+    found.innerHTML = !q ? "" : hits.length ? group("منشور", live) + group("قيد الانتظار", hits.filter(i => !i.path)) : `<p class="subp">لا يوجد قطاع يطابق هذا البحث.</p>`;
+    found.hidden = !q;
+    sectors.hidden = !!q;
+  }
+  box.addEventListener("input", search);
+  // Enter opens the industry when only one published one is left.
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const live = hits.filter(i => i.path);
+    if (live.length === 1) location.href = `../${live[0].path}/`;
   });
 
-  const card = i => i.href
-    ? `<a class="ind live" href="${i.href}"><span class="nm">${i.name}</span><span class="n">${short(i.companies)}</span></a>`
-    : `<div class="ind pending"><span class="nm">${i.name}</span><span class="n">${short(i.companies)}</span></div>`;
-  function render(q) {
-    q = (q || "").trim().toLowerCase();
-    const f = x => !q || x.name.toLowerCase().includes(q);
-    const a = PUB.map(p => ({ name: p.name, companies: p.companies, href: "../" + p.path + "/" })).filter(f);
-    const b = QUEUE.filter(f);
-    document.getElementById("lists").innerHTML =
-      (a.length ? `<h3 class="grouph">منشور · ${a.length}</h3><div class="inds">${a.map(card).join("")}</div>` : "") +
-      (b.length ? `<h3 class="grouph">قيد الانتظار · ${b.length}</h3><div class="inds">${b.map(card).join("")}</div>` : "") +
-      (!a.length && !b.length ? `<p class="subp">لا يوجد قطاع يطابق هذا البحث.</p>` : "");
-  }
-  if (!QUEUE.length) document.getElementById("key").hidden = true;      // nothing left to tell apart
-  render();
-  document.getElementById("q").addEventListener("input", e => render(e.target.value));
+  // Revenue by year, the same chart on every card.
+  const F = Charts.F, tr = (en, ar) => document.documentElement.lang === "ar" ? ar : en;
+  [{"id": "energy-and-materials", "companies": 1, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [911.317, 1029.378, 1061.423, 1584.838, 1840.924, 1543.908, 1621.728, 1778.772]}, {"id": "consumer-and-retail", "companies": 5, "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [198.398, 157.1079, 155.8379, 194.5209, 177.0222, 172.3522, 170.0558]}, {"id": "financials", "companies": 20, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [964.44, 1005.98, 838.56, 961.16, 1159.14, 1285.0, 1393.62, 1442.26]}, {"id": "transport-and-logistics", "companies": 3, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [48.057, 48.1602, 49.9352, 46.318, 45.0705, 45.0349, 47.7096, 49.2327]}, {"id": "food-production", "companies": 2, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [22.981742, 22.423411, 21.856132, 22.408273, 26.443236, 26.773925, 28.5768, 28.312661]}, {"id": "industrials-and-services", "companies": 1, "years": [2020, 2021, 2022, 2023, 2024, 2025], "values": [6.8925, 7.6872, 7.1993, 6.3632, 7.1742, 8.3329]}, {"id": "real-estate", "companies": 1, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [17.3921, 17.0328, 11.4605, 11.5999, 13.9288, 15.1102, 13.5986, 12.542]}, {"id": "telecom-and-technology", "companies": 2, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [472.051, 464.361, 449.295, 464.429, 470.187, 497.222, 537.222, 579.054]}, {"id": "tourism-and-leisure", "companies": 3, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [50.7427, 55.6389, 26.6743, 30.997, 44.5718, 46.7564, 50.6756, 51.1473]}].forEach(c => {
+    const v = c.values, L = v.length - 1, stat = (b, s) => `<div><b>${b}</b>${s}</div>`;
+    document.querySelector(`#${c.id} .fstats`).innerHTML = stat(F.money(v[L]), tr("revenue FY" + c.years[L], "إيرادات " + c.years[L])) + stat(F.spct(v[L] / v[L - 1] - 1), tr("on FY" + c.years[L - 1], "مقارنة بعام " + c.years[L - 1]))
+      + stat(F.int(c.companies), tr("listed " + (c.companies === 1 ? "company" : "companies"), c.companies === 1 ? "شركة مدرجة" : c.companies === 2 ? "شركتان مدرجتان" : c.companies <= 10 ? "شركات مدرجة" : "شركة مدرجة"));
+    Charts.bars("#chart-" + c.id, { years: c.years, values: v, color: "var(--ind-soft)", deep: "var(--ind)", height: 210,
+      label: F.b, tip: x => F.money(x), name: tr("Revenue", "الإيرادات"), aria: document.querySelector(`#${c.id} .cap`).textContent });
+  });
+  if (box.value) search();      // the browser put the last search back
 })();
 </script>
 </body>

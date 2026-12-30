@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qatar Stock Exchange industries | aismaeel research</title>
-<link rel="stylesheet" href="../assets/redesign/style.css?v=28f11a6e">
+<link rel="stylesheet" href="../assets/redesign/style.css?v=93e21eae">
 <meta name="description" content="Qatar Stock Exchange, industry by industry: what the listed companies earn, what they earn it on and what that capital costs.">
 <link rel="canonical" href="https://research.aismaeel.com/qa/">
 <meta property="og:type" content="website">
@@ -75,109 +75,130 @@
 </div></header>
 
 <main class="wrap chooser">
-  <p class="step">Step 2 of 3 · Choose an industry</p>
-  <h1>Qatar Stock Exchange, <em>27</em> industries.</h1>
-  <p class="lede">Each industry is a model built from the filings and reconciled before it is drawn. They arrive one at a time.</p>
-
-  <div class="pubs" id="pubs"></div>
+  <p class="step">Step 2 of 4 · Choose a sector</p>
+  <h1>Qatar Stock Exchange, <em>9</em> sectors.</h1>
+  <p class="lede">27 industries, all published. Choose a sector to see its industries, or go straight to one.</p>
 
   <div class="indtools">
-    <input class="search" id="q" type="search" placeholder="Find an industry" aria-label="Find an industry">
-    <div class="legend-s" id="key"><span><i class="dot" style="background:var(--brand)"></i>Published</span><span><i class="dot" style="background:var(--rule)"></i>In the queue</span></div>
+    <input class="search" id="q" type="search" autocomplete="off" placeholder="Find an industry" aria-label="Find an industry">
   </div>
-  <div id="lists"></div>
+  <div id="found" aria-live="polite" hidden></div>
+
+  <div class="pubs" id="sectors">
+    <section class="featured sector" id="energy-and-materials">
+      <div class="ft"><span class="pill on">5 industries</span> <span class="npub">5 published</span>
+        <h2><a href="energy-and-materials/">Energy &amp; Materials <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/energy/"><span class="nm">Energy</span><span class="n">2 companies</span></a><a class="ind" href="../qa/utilities/"><span class="nm">Utilities</span><span class="n">1 company</span></a><a class="ind" href="../qa/petrochemicals/"><span class="nm">Petrochemicals</span><span class="n">2 companies</span></a><a class="ind" href="../qa/cement/"><span class="nm">Cement</span><span class="n">2 companies</span></a><a class="ind" href="../qa/aluminum/"><span class="nm">Aluminum</span><span class="n">1 company</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2019 to 2025, QAR billion</p><div class="chart" id="chart-energy-and-materials"></div><p class="note">5 published industries added together. Starts in 2019, the first year every company has figures.</p></div>
+    </section>
+    <section class="featured sector" id="consumer-and-retail">
+      <div class="ft"><span class="pill on">2 industries</span> <span class="npub">2 published</span>
+        <h2><a href="consumer-and-retail/">Consumer &amp; Retail <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/grocery-retail/"><span class="nm">Grocery Retail</span><span class="n">1 company</span></a><a class="ind" href="../qa/fuel-stations/"><span class="nm">Fuel Retail</span><span class="n">1 company</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2018 to 2025, QAR billion</p><div class="chart" id="chart-consumer-and-retail"></div><p class="note">2 published industries added together.</p></div>
+    </section>
+    <section class="featured sector" id="financials">
+      <div class="ft"><span class="pill on">5 industries</span> <span class="npub">5 published</span>
+        <h2><a href="financials/">Financials <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/conventional-banks/"><span class="nm">Conventional Banks</span><span class="n">4 companies</span></a><a class="ind" href="../qa/islamic-banks/"><span class="nm">Islamic Banks</span><span class="n">4 companies</span></a><a class="ind" href="../qa/insurance/"><span class="nm">Insurance</span><span class="n">7 companies</span></a><a class="ind" href="../qa/capital-markets/"><span class="nm">Capital Markets</span><span class="n">3 companies</span></a><a class="ind" href="../qa/investment-holdings/"><span class="nm">Investment Holdings</span><span class="n">4 companies</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2021 to 2025, QAR billion</p><div class="chart" id="chart-financials"></div><p class="note">5 published industries added together. Revenue here is operating income for banks and lenders, insurance revenue for insurers and total income for the others. Starts in 2021, the first year every company has figures. Some companies changed accounting rules or scope up to 2024, so earlier years are not fully comparable.</p></div>
+    </section>
+    <section class="featured sector" id="transport-and-logistics">
+      <div class="ft"><span class="pill on">2 industries</span> <span class="npub">2 published</span>
+        <h2><a href="transport-and-logistics/">Transport &amp; Logistics <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/ports-and-marine/"><span class="nm">Ports &amp; Marine</span><span class="n">1 company</span></a><a class="ind" href="../qa/logistics/"><span class="nm">Logistics</span><span class="n">1 company</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2018 to 2025, QAR billion</p><div class="chart" id="chart-transport-and-logistics"></div><p class="note">2 published industries added together.</p></div>
+    </section>
+    <section class="featured sector" id="food-production">
+      <div class="ft"><span class="pill on">3 industries</span> <span class="npub">3 published</span>
+        <h2><a href="food-production/">Food Production <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/mills/"><span class="nm">Mills</span><span class="n">1 company</span></a><a class="ind" href="../qa/dairy/"><span class="nm">Dairy</span><span class="n">2 companies</span></a><a class="ind" href="../qa/packaged-food/"><span class="nm">Packaged Food</span><span class="n">1 company</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2023 to 2025, QAR billion</p><div class="chart" id="chart-food-production"></div><p class="note">3 published industries added together. Starts in 2023, the first year every company has figures.</p></div>
+    </section>
+    <section class="featured sector" id="industrials-and-services">
+      <div class="ft"><span class="pill on">3 industries</span> <span class="npub">3 published</span>
+        <h2><a href="industrials-and-services/">Industrials &amp; Services <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/industrial-equipment/"><span class="nm">Industrial Equipment</span><span class="n">1 company</span></a><a class="ind" href="../qa/capital-goods/"><span class="nm">Capital Goods</span><span class="n">1 company</span></a><a class="ind" href="../qa/facility-services/"><span class="nm">Facility Services</span><span class="n">1 company</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2021 to 2025, QAR billion</p><div class="chart" id="chart-industrials-and-services"></div><p class="note">3 published industries added together. Starts in 2021, the first year every company has figures.</p></div>
+    </section>
+    <section class="featured sector" id="real-estate">
+      <div class="ft"><span class="pill on">2 industries</span> <span class="npub">2 published</span>
+        <h2><a href="real-estate/">Real Estate <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/commercial-real-estate/"><span class="nm">Commercial Real Estate</span><span class="n">4 companies</span></a><a class="ind" href="../qa/real-estate-development/"><span class="nm">Real Estate Development</span><span class="n">1 company</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2018 to 2025, QAR billion</p><div class="chart" id="chart-real-estate"></div><p class="note">2 published industries added together.</p></div>
+    </section>
+    <section class="featured sector" id="health-and-education">
+      <div class="ft"><span class="pill on">3 industries</span> <span class="npub">3 published</span>
+        <h2><a href="health-and-education/">Health &amp; Education <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/hospitals/"><span class="nm">Hospitals</span><span class="n">1 company</span></a><a class="ind" href="../qa/medical-supplies/"><span class="nm">Medical Supplies &amp; Distribution</span><span class="n">1 company</span></a><a class="ind" href="../qa/education/"><span class="nm">Education</span><span class="n">2 companies</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2020 to 2025, QAR billion</p><div class="chart" id="chart-health-and-education"></div><p class="note">3 published industries added together. Starts in 2020, the first year every company has figures.</p></div>
+    </section>
+    <section class="featured sector" id="telecom-and-technology">
+      <div class="ft"><span class="pill on">2 industries</span> <span class="npub">2 published</span>
+        <h2><a href="telecom-and-technology/">Telecom &amp; Technology <i aria-hidden="true">→</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/telecom/"><span class="nm">Telecom</span><span class="n">2 companies</span></a><a class="ind" href="../qa/it-services/"><span class="nm">IT Services</span><span class="n">3 companies</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">Total revenue, 2019 to 2025, QAR billion</p><div class="chart" id="chart-telecom-and-technology"></div><p class="note">2 published industries added together. Starts in 2019, the first year every company has figures.</p></div>
+    </section>
+  </div>
 </main>
 <footer class="foot"><div class="wrap"><p class="fnav"><a href="../index.html">Markets</a><a href="../sa/">Saudi industries</a><a href="../bh/">Bahrain industries</a><a href="../qa/">Qatar industries</a><a href="../kw/">Kuwait industries</a><a href="../methodology/">Methodology</a><a href="https://aismaeel.substack.com/subscribe">Substack</a></p><p>Built and maintained by Abdulla Ismaeel. FMVA, AFM, MSc Finance. <a href="https://research.aismaeel.com/index.html#about">More</a> · <a href="https://aismaeel.com" rel="me">aismaeel.com</a></p><p>This site publishes independent financial-statement analysis for research and educational purposes. It is not investment advice, not a solicitation to buy or sell any security, and not a substitute for professional financial advice. Figures are derived from published audited financial statements and may contain errors of transcription or interpretation. No buy, sell or hold recommendation is made anywhere on this site. Findings are the author&#x27;s own reading of the evidence at the stated date. Readers should do their own work.</p></div></footer>
 
-<script src="../assets/redesign/qa-aluminum-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-mills-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-telecom-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-fuel-stations-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-hospitals-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-grocery-retail-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-packaged-food-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-ports-and-marine-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-logistics-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-medical-supplies-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-utilities-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-industrial-equipment-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-capital-goods-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-facility-services-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-energy-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-petrochemicals-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-cement-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-education-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-dairy-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-it-services-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-commercial-real-estate-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-real-estate-development-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-conventional-banks-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-islamic-banks-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-insurance-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-investment-holdings-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/qa-capital-markets-data.js?v=28f11a6e"></script>
-<script src="../assets/redesign/charts.js?v=28f11a6e"></script>
+<script>window.SECTOR = {"unit": "B", "currency": {"code": "QAR", "top": "B", "ar": "ريال قطري", "few": "ريالات قطرية", "many": "ريالاً قطرياً", "pl": "الريالات القطرية", "in_ar": "بالريال", "full_ar": "بالريال القطري", "dp": 1}};</script>
+<script src="../assets/redesign/charts.js?v=93e21eae"></script>
 <script>
 (function () {
-  const C = Charts, F = C.F;
-  const PUB = [{"slug": "qa-aluminum", "path": "qa/aluminum", "name": "Aluminum", "companies": 1, "lede": "One company that owns half of a smelter."}, {"slug": "qa-mills", "path": "qa/mills", "name": "Mills", "companies": 1, "lede": "One flour miller that also bakes, trades food, builds and holds gold."}, {"slug": "qa-telecom", "path": "qa/telecom", "name": "Telecom", "companies": 2, "lede": "Two operators share the home market, and the larger one earns most of its revenue abroad."}, {"slug": "qa-fuel-stations", "path": "qa/fuel-stations", "name": "Fuel Retail", "companies": 1, "lede": "One company with the exclusive right to distribute fuel in Qatar."}, {"slug": "qa-hospitals", "path": "qa/hospitals", "name": "Hospitals", "companies": 1, "lede": "One hospital in Doha with 250 beds and very steady revenue."}, {"slug": "qa-grocery-retail", "path": "qa/grocery-retail", "name": "Grocery Retail", "companies": 1, "lede": "One supermarket chain in Qatar with a few stores in Oman."}, {"slug": "qa-packaged-food", "path": "qa/packaged-food", "name": "Packaged Food", "companies": 1, "lede": "One meat company that lived on State support until 2021."}, {"slug": "qa-ports-and-marine", "path": "qa/ports-and-marine", "name": "Ports & Marine", "companies": 1, "lede": "One shipping and logistics group that earns more from companies it owns part of than from its own ships."}, {"slug": "qa-logistics", "path": "qa/logistics", "name": "Logistics", "companies": 1, "lede": "One warehouse and freight company."}, {"slug": "qa-medical-supplies", "path": "qa/medical-supplies", "name": "Medical Supplies & Distribution", "companies": 1, "lede": "One maker of syringes and needles."}, {"slug": "qa-utilities", "path": "qa/utilities", "name": "Utilities", "companies": 1, "lede": "One company that makes most of the country&#x27;s power and water."}, {"slug": "qa-industrial-equipment", "path": "qa/industrial-equipment", "name": "Industrial Equipment", "companies": 1, "lede": "One group that supplies equipment to the energy sector."}, {"slug": "qa-capital-goods", "path": "qa/capital-goods", "name": "Capital Goods", "companies": 1, "lede": "One group of factories that has been spending more than it earns to build new ones."}, {"slug": "qa-facility-services", "path": "qa/facility-services", "name": "Facility Services", "companies": 1, "lede": "One company that runs buildings and venues for government bodies."}, {"slug": "qa-energy", "path": "qa/energy", "name": "Energy", "companies": 2, "lede": "Two service companies to the gas and oil fields."}, {"slug": "qa-petrochemicals", "path": "qa/petrochemicals", "name": "Petrochemicals", "companies": 2, "lede": "Two holding companies whose plants turn cheap gas into fertilizer, plastics and steel."}, {"slug": "qa-cement", "path": "qa/cement", "name": "Cement", "companies": 2, "lede": "Two cement makers whose sales fell by more than a third after 2022."}, {"slug": "qa-education", "path": "qa/education", "name": "Education", "companies": 2, "lede": "One company runs schools and a university college."}, {"slug": "qa-dairy", "path": "qa/dairy", "name": "Dairy", "companies": 2, "lede": "Two dairy companies."}, {"slug": "qa-it-services", "path": "qa/it-services", "name": "IT Services", "companies": 3, "lede": "Three companies: a trading group with a large IT arm, a data center owner, and a contractor that also supplies workers."}, {"slug": "qa-commercial-real-estate", "path": "qa/commercial-real-estate", "name": "Commercial Real Estate", "companies": 4, "lede": "Four landlords, two of them almost all of the total."}, {"slug": "qa-real-estate-development", "path": "qa/real-estate-development", "name": "Real Estate Development", "companies": 1, "lede": "One company that builds, sells and runs The Pearl and Gewan Island."}, {"slug": "qa-conventional-banks", "path": "qa/conventional-banks", "name": "Conventional Banks", "companies": 4, "lede": "Four banks, one of them far larger than the rest put together."}, {"slug": "qa-islamic-banks", "path": "qa/islamic-banks", "name": "Islamic Banks", "companies": 4, "lede": "Four Islamic banks, two of them made larger by mergers."}, {"slug": "qa-insurance", "path": "qa/insurance", "name": "Insurance", "companies": 7, "lede": "Seven insurers, one of which works mostly abroad and moves every total."}, {"slug": "qa-investment-holdings", "path": "qa/investment-holdings", "name": "Investment Holdings", "companies": 4, "lede": "Four groups that contract, trade, build and invest."}, {"slug": "qa-capital-markets", "path": "qa/capital-markets", "name": "Capital Markets", "companies": 3, "lede": "One investment bank and two brokers."}];
-  const QUEUE = [];
-  const AR = document.documentElement.lang === "ar", tr = (en, ar) => AR ? ar : en;
-  const NAMES = {};                       // company key -> Arabic name
-  const name = c => AR ? NAMES[c.key] : c.name;
-  const count = n => AR ? (n === 1 ? "شركة واحدة" : n === 2 ? "شركتان" : n + (n <= 10 ? " شركات" : " شركة"))
-    : `${n} ${n === 1 ? "company" : "companies"}`;
-  // The lines drawn: every company, or on a finance page those in its totals.
-  const shown = S => S.kind === "finance" ? S.companies.filter(c => S.span[c.key]) : S.companies;
-  const short = n => AR ? count(n) : `${n} ${n === 1 ? "co" : "cos"}`;
-
-  document.getElementById("pubs").innerHTML = PUB.map(p => {
-    const S = window.SECTORS[p.slug], E = S.entities, I = E.industry, L = S.years.length - 1;
-    return `<a class="featured" href="../${p.path}/">
-      <div class="ft">
-        <span class="pill on">${count(S.companies.length)}</span>
-        <h2>${p.name}</h2>
-        <p>${p.lede}</p>
-        <div class="fstats">
-          ${S.kind === "finance" ? `<div><b>${F.money(I.revenue[L], S.currency)}</b>${tr(S.rev_name[0] + " FY" + S.years[L], S.rev_name[1] + " " + S.years[L])}</div>
-          <div><b>${F.pct(I.roe[L])}</b>${tr("return on equity", "العائد على حقوق المساهمين")}</div>
-          <div><b>${F.pct(I.coe[L])}</b>${tr("cost of equity", "تكلفة حقوق المساهمين")}</div>` : `
-          <div><b>${F.money(I.revenue[L], S.currency)}</b>${tr("revenue FY" + S.years[L] + (S.totals ? ", schools only" : ""), "إيرادات " + S.years[L] + (S.totals ? "، للمدارس فقط" : ""))}</div>
-          <div><b>${F.pct(I.roic[L])}</b>${S.totals ? tr("schools' ROIC", "عائد شركتي المدارس") : tr("industry ROIC", "عائد القطاع")}</div>
-          <div><b>${F.pct(I.wacc[L])}</b>${tr("cost of capital", "تكلفة رأس المال")}</div>`}
-        </div>
-      </div>
-      <div class="fv"><p class="cap">${S.kind === "finance" ? tr(`Return on equity, ${S.years[1]} to ${S.years[L]}`, `العائد على حقوق المساهمين، من ${S.years[1]} إلى ${S.years[L]}`) : tr(`Return on invested capital, ${S.years[0]} to ${S.years[L]}`, `العائد على رأس المال المستثمر، من ${S.years[0]} إلى ${S.years[L]}`)}</p><div class="chart" id="spark-${p.slug}"></div>
-        <div class="legend">${shown(S).map(c => `<span><i style="background:${c.c}"></i>${name(c)}</span>`).join("")}</div></div>
-    </a>`;
-  }).join("");
-  PUB.forEach(p => {
-    const S = window.SECTORS[p.slug];
-    if (S.kind === "finance") {
-      const co = shown(S), cut = c => S.entities[c.key].roe.slice(1);
-      C.lines("#spark-" + p.slug, { years: S.years.slice(1), fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...co.flatMap(cut).filter(v => v != null)), height: 170, labW: 52, endFmt: F.pct0, series: co.map(c => ({ name: "", color: c.c, values: cut(c) })) });
-      return;
-    }
-    C.lines("#spark-" + p.slug, { years: S.years, fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...S.entities.industry.roic.filter(v => v != null)), height: 170, labW: 52, endFmt: F.pct0,
-      series: S.companies.map(c => ({ name: "", color: c.c, values: S.entities[c.key].roic })) });
+  // Every industry in the country: name, companies as text, address where it is published.
+  const ALL = [{"name": "Energy", "find": "Energy", "n": "2 companies", "path": "qa/energy"}, {"name": "Utilities", "find": "Utilities", "n": "1 company", "path": "qa/utilities"}, {"name": "Petrochemicals", "find": "Petrochemicals", "n": "2 companies", "path": "qa/petrochemicals"}, {"name": "Cement", "find": "Cement", "n": "2 companies", "path": "qa/cement"}, {"name": "Aluminum", "find": "Aluminum", "n": "1 company", "path": "qa/aluminum"}, {"name": "Grocery Retail", "find": "Grocery Retail", "n": "1 company", "path": "qa/grocery-retail"}, {"name": "Fuel Retail", "find": "Fuel Retail", "n": "1 company", "path": "qa/fuel-stations"}, {"name": "Conventional Banks", "find": "Conventional Banks", "n": "4 companies", "path": "qa/conventional-banks"}, {"name": "Islamic Banks", "find": "Islamic Banks", "n": "4 companies", "path": "qa/islamic-banks"}, {"name": "Insurance", "find": "Insurance", "n": "7 companies", "path": "qa/insurance"}, {"name": "Capital Markets", "find": "Capital Markets", "n": "3 companies", "path": "qa/capital-markets"}, {"name": "Investment Holdings", "find": "Investment Holdings", "n": "4 companies", "path": "qa/investment-holdings"}, {"name": "Ports &amp; Marine", "find": "Ports & Marine", "n": "1 company", "path": "qa/ports-and-marine"}, {"name": "Logistics", "find": "Logistics", "n": "1 company", "path": "qa/logistics"}, {"name": "Mills", "find": "Mills", "n": "1 company", "path": "qa/mills"}, {"name": "Dairy", "find": "Dairy", "n": "2 companies", "path": "qa/dairy"}, {"name": "Packaged Food", "find": "Packaged Food", "n": "1 company", "path": "qa/packaged-food"}, {"name": "Industrial Equipment", "find": "Industrial Equipment", "n": "1 company", "path": "qa/industrial-equipment"}, {"name": "Capital Goods", "find": "Capital Goods", "n": "1 company", "path": "qa/capital-goods"}, {"name": "Facility Services", "find": "Facility Services", "n": "1 company", "path": "qa/facility-services"}, {"name": "Commercial Real Estate", "find": "Commercial Real Estate", "n": "4 companies", "path": "qa/commercial-real-estate"}, {"name": "Real Estate Development", "find": "Real Estate Development", "n": "1 company", "path": "qa/real-estate-development"}, {"name": "Hospitals", "find": "Hospitals", "n": "1 company", "path": "qa/hospitals"}, {"name": "Medical Supplies &amp; Distribution", "find": "Medical Supplies & Distribution", "n": "1 company", "path": "qa/medical-supplies"}, {"name": "Education", "find": "Education", "n": "2 companies", "path": "qa/education"}, {"name": "Telecom", "find": "Telecom", "n": "2 companies", "path": "qa/telecom"}, {"name": "IT Services", "find": "IT Services", "n": "3 companies", "path": "qa/it-services"}];
+  const box = document.getElementById("q"), found = document.getElementById("found"), sectors = document.getElementById("sectors");
+  const card = i => i.path
+    ? `<a class="ind live" href="../${i.path}/"><span class="nm">${i.name}</span><span class="n">${i.n}</span></a>`
+    : `<div class="ind pending"><span class="nm">${i.name}</span><span class="n">${i.n}</span></div>`;
+  const group = (title, list) => list.length ? `<h2 class="grouph">${title} · ${list.length}</h2><div class="inds">${list.map(card).join("")}</div>` : "";
+  let hits = [];
+  function search() {
+    const q = box.value.trim().toLowerCase();
+    hits = q ? ALL.filter(i => i.find.toLowerCase().includes(q)) : [];
+    const live = hits.filter(i => i.path);
+    found.innerHTML = !q ? "" : hits.length ? group("Published", live) + group("In the queue", hits.filter(i => !i.path)) : `<p class="subp">No industry matches that search.</p>`;
+    found.hidden = !q;
+    sectors.hidden = !!q;
+  }
+  box.addEventListener("input", search);
+  // Enter opens the industry when only one published one is left.
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const live = hits.filter(i => i.path);
+    if (live.length === 1) location.href = `../${live[0].path}/`;
   });
 
-  const card = i => i.href
-    ? `<a class="ind live" href="${i.href}"><span class="nm">${i.name}</span><span class="n">${short(i.companies)}</span></a>`
-    : `<div class="ind pending"><span class="nm">${i.name}</span><span class="n">${short(i.companies)}</span></div>`;
-  function render(q) {
-    q = (q || "").trim().toLowerCase();
-    const f = x => !q || x.name.toLowerCase().includes(q);
-    const a = PUB.map(p => ({ name: p.name, companies: p.companies, href: "../" + p.path + "/" })).filter(f);
-    const b = QUEUE.filter(f);
-    document.getElementById("lists").innerHTML =
-      (a.length ? `<h3 class="grouph">Published · ${a.length}</h3><div class="inds">${a.map(card).join("")}</div>` : "") +
-      (b.length ? `<h3 class="grouph">In the queue · ${b.length}</h3><div class="inds">${b.map(card).join("")}</div>` : "") +
-      (!a.length && !b.length ? `<p class="subp">No industry matches that search.</p>` : "");
-  }
-  if (!QUEUE.length) document.getElementById("key").hidden = true;      // nothing left to tell apart
-  render();
-  document.getElementById("q").addEventListener("input", e => render(e.target.value));
+  // Revenue by year, the same chart on every card.
+  const F = Charts.F, tr = (en, ar) => document.documentElement.lang === "ar" ? ar : en;
+  [{"id": "energy-and-materials", "companies": 8, "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [20740.762, 22613.707, 32041.286, 37630.487, 29117.475, 30589.918, 34662.168]}, {"id": "consumer-and-retail", "companies": 2, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [26150.861, 25431.453, 16653.14, 22352.196, 32746.256, 30769.017, 30857.452, 28853.353]}, {"id": "financials", "companies": 22, "years": [2021, 2022, 2023, 2024, 2025], "values": [70732.14, 73503.88, 80717.78, 82341.19, 88136.26]}, {"id": "transport-and-logistics", "companies": 2, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [3434.541, 3490.892, 3336.837, 3946.897, 4620.502, 4229.22, 4150.954, 4460.554]}, {"id": "food-production", "companies": 4, "years": [2023, 2024, 2025], "values": [3220.652, 3299.405, 3090.285]}, {"id": "industrials-and-services", "companies": 3, "years": [2021, 2022, 2023, 2024, 2025], "values": [816.668, 1469.762, 1356.674, 1431.785, 1573.744]}, {"id": "real-estate", "companies": 5, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [5132.092, 4850.917, 4248.989, 6960.372, 6393.789, 5369.58, 4938.467, 5848.031]}, {"id": "health-and-education", "companies": 4, "years": [2020, 2021, 2022, 2023, 2024, 2025], "values": [679.446, 674.797, 688.921, 667.758, 682.417, 656.6]}, {"id": "telecom-and-technology", "companies": 5, "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [44151.995, 43885.856, 37901.518, 31987.004, 32893.199, 31850.32, 34316.546]}].forEach(c => {
+    const v = c.values, L = v.length - 1, stat = (b, s) => `<div><b>${b}</b>${s}</div>`;
+    document.querySelector(`#${c.id} .fstats`).innerHTML = stat(F.money(v[L]), tr("revenue FY" + c.years[L], "إيرادات " + c.years[L])) + stat(F.spct(v[L] / v[L - 1] - 1), tr("on FY" + c.years[L - 1], "مقارنة بعام " + c.years[L - 1]))
+      + stat(F.int(c.companies), tr("listed " + (c.companies === 1 ? "company" : "companies"), c.companies === 1 ? "شركة مدرجة" : c.companies === 2 ? "شركتان مدرجتان" : c.companies <= 10 ? "شركات مدرجة" : "شركة مدرجة"));
+    Charts.bars("#chart-" + c.id, { years: c.years, values: v, color: "var(--ind-soft)", deep: "var(--ind)", height: 210,
+      label: F.b, tip: x => F.money(x), name: tr("Revenue", "الإيرادات"), aria: document.querySelector(`#${c.id} .cap`).textContent });
+  });
+  if (box.value) search();      // the browser put the last search back
 })();
 </script>
 </body>

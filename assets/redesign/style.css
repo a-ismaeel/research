@@ -328,3 +328,31 @@ html[lang="ar"] :is(.chooser .lede,.note-page .lede,.note-page section p,.about 
 html[lang="ar"] .featured .fv{border-left:0;border-right:1px solid var(--rule)}
 @media (max-width:820px){html[lang="ar"] .featured .fv{border-right:0}}
 @media (max-width:380px){html[lang="ar"] .kpi .v{font-size:23px} html[lang="ar"] .kpi .v small{font-size:11.5px}}
+
+/* Country page: the large card, one per sector. The name and the industries are
+   the links, not the card, so no link sits inside another. */
+.sector:hover{box-shadow:none}
+.sector.none{grid-template-columns:1fr;border-color:var(--rule)}
+.sector .npub{font-size:13px;color:var(--ink-3);margin-inline-start:6px}
+.sector .ft h2 a{text-decoration:none}
+.sector .ft h2 a:hover{color:var(--brand)}
+.sector .ft h2 i{font-style:normal;color:var(--brand)}
+.sector.none .ft h2{color:var(--ink-2)}
+.sector .inds{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 24px;margin-top:20px}
+.sector.none .inds,.sector .grouph+.inds{margin-top:0}
+.sector .grouph{margin:20px 0 6px}
+.sector .ind{padding:9px 0;font-size:14px;background:none;border-width:1px 0 0;border-radius:0}
+.sector a.ind{font-weight:650}
+.sector a.ind:hover .nm{color:var(--brand)}
+.featured.sector .fv{padding:22px 22px 18px}
+.sector .fv .cap{font-size:13px;font-weight:650;color:var(--ink-2);margin:0 0 10px}
+.sector .fv .chart{margin-top:0}
+.sector .fv .note{font-size:12.5px;line-height:1.5;color:var(--ink-3);margin:12px 0 0}
+@media (max-width:640px){.sector .ft{padding:22px 18px}.featured.sector .fv{padding:18px 12px 16px}.sector .ind{padding:11px 0}}
+#found{margin-bottom:10px}
+#found .grouph:first-child{margin-top:4px}
+.grouph{line-height:1.5}
+
+/* Sector page: phones hide the masthead's breadcrumb, so it is repeated here */
+.crumbs.onphone{display:none}
+@media (max-width:640px){.crumbs.onphone{display:flex;margin:-28px 0 22px}.crumbs.onphone a{padding:6px 0}}

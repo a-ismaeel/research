@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قطاعات بورصة قطر | aismaeel research</title>
-<link rel="stylesheet" href="../../assets/redesign/style.css?v=28f11a6e">
+<link rel="stylesheet" href="../../assets/redesign/style.css?v=93e21eae">
 <meta name="description" content="قطاعات بورصة قطر واحداً بعد آخر: إيرادات الشركات المدرجة وعائدها على رأس المال وتكلفته، بالرسوم والشرح.">
 <link rel="canonical" href="https://research.aismaeel.com/ar/qa/">
 <meta property="og:type" content="website">
@@ -76,109 +76,130 @@
 </div></header>
 
 <main class="wrap chooser">
-  <p class="step">الخطوة 2 من 3 · اختر القطاع</p>
-  <h1>بورصة قطر، <em>27 قطاعاً</em>.</h1>
-  <p class="lede">كل قطاع نموذج يُبنى من القوائم المالية وتُطابق أرقامه قبل رسمه. وتُنشر القطاعات واحداً بعد آخر.</p>
-
-  <div class="pubs" id="pubs"></div>
+  <p class="step">الخطوة 2 من 4 · اختر القطاع الرئيسي</p>
+  <h1>بورصة قطر، <em>9 قطاعات رئيسية</em>.</h1>
+  <p class="lede">27 قطاعاً، جميعها منشورة. اختر قطاعاً رئيسياً لعرض قطاعاته، أو انتقل إلى أي قطاع مباشرة.</p>
 
   <div class="indtools">
-    <input class="search" id="q" type="search" placeholder="ابحث عن قطاع" aria-label="ابحث عن قطاع">
-    <div class="legend-s" id="key"><span><i class="dot" style="background:var(--brand)"></i>منشور</span><span><i class="dot" style="background:var(--rule)"></i>قيد الانتظار</span></div>
+    <input class="search" id="q" type="search" autocomplete="off" placeholder="ابحث عن قطاع" aria-label="ابحث عن قطاع">
   </div>
-  <div id="lists"></div>
+  <div id="found" aria-live="polite" hidden></div>
+
+  <div class="pubs" id="sectors">
+    <section class="featured sector" id="energy-and-materials">
+      <div class="ft"><span class="pill on">5 قطاعات</span> <span class="npub">المنشور منها 5</span>
+        <h2><a href="energy-and-materials/">الطاقة والمواد <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/energy/"><span class="nm">الطاقة</span><span class="n">شركتان</span></a><a class="ind" href="../qa/utilities/"><span class="nm">المرافق</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/petrochemicals/"><span class="nm">البتروكيماويات</span><span class="n">شركتان</span></a><a class="ind" href="../qa/cement/"><span class="nm">الأسمنت</span><span class="n">شركتان</span></a><a class="ind" href="../qa/aluminum/"><span class="nm">الألمنيوم</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2019 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-energy-and-materials"></div><p class="note">مجموع 5 قطاعات منشورة. يبدأ من 2019، أول عام تتوفر فيه أرقام كل الشركات.</p></div>
+    </section>
+    <section class="featured sector" id="consumer-and-retail">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="consumer-and-retail/">السلع الاستهلاكية والتجزئة <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/grocery-retail/"><span class="nm">تجزئة البقالة</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/fuel-stations/"><span class="nm">تجزئة الوقود</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-consumer-and-retail"></div><p class="note">مجموع قطاعين منشورين.</p></div>
+    </section>
+    <section class="featured sector" id="financials">
+      <div class="ft"><span class="pill on">5 قطاعات</span> <span class="npub">المنشور منها 5</span>
+        <h2><a href="financials/">الخدمات المالية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/conventional-banks/"><span class="nm">البنوك التقليدية</span><span class="n">4 شركات</span></a><a class="ind" href="../qa/islamic-banks/"><span class="nm">البنوك الإسلامية</span><span class="n">4 شركات</span></a><a class="ind" href="../qa/insurance/"><span class="nm">التأمين</span><span class="n">7 شركات</span></a><a class="ind" href="../qa/capital-markets/"><span class="nm">أسواق المال</span><span class="n">3 شركات</span></a><a class="ind" href="../qa/investment-holdings/"><span class="nm">الشركات القابضة الاستثمارية</span><span class="n">4 شركات</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2021 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-financials"></div><p class="note">مجموع 5 قطاعات منشورة. الإيرادات هنا هي الدخل التشغيلي للبنوك وشركات التمويل، وإيرادات التأمين لشركات التأمين، ومجموع الدخل لغيرها. يبدأ من 2021، أول عام تتوفر فيه أرقام كل الشركات. تغيرت أسس المحاسبة أو نطاق الأعمال لدى بعض الشركات حتى 2024، لذلك لا تصح المقارنة تماماً مع الأعوام السابقة.</p></div>
+    </section>
+    <section class="featured sector" id="transport-and-logistics">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="transport-and-logistics/">النقل والخدمات اللوجستية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/ports-and-marine/"><span class="nm">الموانئ والخدمات البحرية</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/logistics/"><span class="nm">الخدمات اللوجستية</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-transport-and-logistics"></div><p class="note">مجموع قطاعين منشورين.</p></div>
+    </section>
+    <section class="featured sector" id="food-production">
+      <div class="ft"><span class="pill on">3 قطاعات</span> <span class="npub">المنشور منها 3</span>
+        <h2><a href="food-production/">إنتاج الأغذية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/mills/"><span class="nm">المطاحن</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/dairy/"><span class="nm">الألبان</span><span class="n">شركتان</span></a><a class="ind" href="../qa/packaged-food/"><span class="nm">الأغذية المعلبة</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2023 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-food-production"></div><p class="note">مجموع 3 قطاعات منشورة. يبدأ من 2023، أول عام تتوفر فيه أرقام كل الشركات.</p></div>
+    </section>
+    <section class="featured sector" id="industrials-and-services">
+      <div class="ft"><span class="pill on">3 قطاعات</span> <span class="npub">المنشور منها 3</span>
+        <h2><a href="industrials-and-services/">الصناعة والخدمات <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/industrial-equipment/"><span class="nm">المعدات الصناعية</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/capital-goods/"><span class="nm">السلع الرأسمالية</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/facility-services/"><span class="nm">خدمات المرافق</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2021 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-industrials-and-services"></div><p class="note">مجموع 3 قطاعات منشورة. يبدأ من 2021، أول عام تتوفر فيه أرقام كل الشركات.</p></div>
+    </section>
+    <section class="featured sector" id="real-estate">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="real-estate/">العقارات <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/commercial-real-estate/"><span class="nm">العقارات التجارية</span><span class="n">4 شركات</span></a><a class="ind" href="../qa/real-estate-development/"><span class="nm">التطوير العقاري</span><span class="n">شركة واحدة</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2018 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-real-estate"></div><p class="note">مجموع قطاعين منشورين.</p></div>
+    </section>
+    <section class="featured sector" id="health-and-education">
+      <div class="ft"><span class="pill on">3 قطاعات</span> <span class="npub">المنشور منها 3</span>
+        <h2><a href="health-and-education/">الصحة والتعليم <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/hospitals/"><span class="nm">المستشفيات</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/medical-supplies/"><span class="nm">المستلزمات الطبية</span><span class="n">شركة واحدة</span></a><a class="ind" href="../qa/education/"><span class="nm">التعليم</span><span class="n">شركتان</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2020 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-health-and-education"></div><p class="note">مجموع 3 قطاعات منشورة. يبدأ من 2020، أول عام تتوفر فيه أرقام كل الشركات.</p></div>
+    </section>
+    <section class="featured sector" id="telecom-and-technology">
+      <div class="ft"><span class="pill on">قطاعان</span> <span class="npub">المنشور منها 2</span>
+        <h2><a href="telecom-and-technology/">الاتصالات والتقنية <i aria-hidden="true">←</i></a></h2>
+        <div class="fstats"></div>
+        <div class="inds"><a class="ind" href="../qa/telecom/"><span class="nm">الاتصالات</span><span class="n">شركتان</span></a><a class="ind" href="../qa/it-services/"><span class="nm">خدمات تقنية المعلومات</span><span class="n">3 شركات</span></a></div>
+      </div>
+      <div class="fv"><p class="cap">مجموع الإيرادات، من 2019 إلى 2025، بمليارات الريالات القطرية</p><div class="chart" id="chart-telecom-and-technology"></div><p class="note">مجموع قطاعين منشورين. يبدأ من 2019، أول عام تتوفر فيه أرقام كل الشركات.</p></div>
+    </section>
+  </div>
 </main>
 <footer class="foot"><div class="wrap"><p class="fnav"><a href="../index.html">الأسواق</a><a href="../sa/">القطاعات السعودية</a><a href="../bh/">القطاعات البحرينية</a><a href="../qa/">القطاعات القطرية</a><a href="../kw/">القطاعات الكويتية</a><a href="../methodology/">المنهجية</a><a href="https://aismaeel.substack.com/subscribe">Substack</a></p><p>إعداد وتحديث عبدالله إسماعيل. <bdi>FMVA, AFM, MSc Finance</bdi>. <a href="../index.html#about">المزيد</a> · <a href="https://aismaeel.com" rel="me"><bdi>aismaeel.com</bdi></a></p><p>ينشر هذا الموقع تحليلاً مستقلاً للقوائم المالية لأغراض البحث والتعليم. وهو ليس نصيحة استثمارية، ولا دعوة إلى شراء أي ورقة مالية أو بيعها، ولا بديلاً عن الاستشارة المالية المتخصصة. الأرقام مستمدة من قوائم مالية منشورة ومدققة، وقد تتضمن أخطاء في النقل أو التفسير. ولا يقدم الموقع أي توصية بالشراء أو البيع أو الاحتفاظ. والنتائج هي قراءة الكاتب للأدلة في التاريخ المذكور، وعلى القارئ أن يجري بحثه الخاص.</p></div></footer>
 
-<script src="../../assets/redesign/qa-aluminum-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-mills-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-telecom-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-fuel-stations-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-hospitals-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-grocery-retail-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-packaged-food-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-ports-and-marine-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-logistics-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-medical-supplies-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-utilities-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-industrial-equipment-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-capital-goods-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-facility-services-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-energy-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-petrochemicals-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-cement-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-education-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-dairy-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-it-services-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-commercial-real-estate-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-real-estate-development-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-conventional-banks-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-islamic-banks-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-insurance-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-investment-holdings-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/qa-capital-markets-data.js?v=28f11a6e"></script>
-<script src="../../assets/redesign/charts.js?v=28f11a6e"></script>
+<script>window.SECTOR = {"unit": "B", "currency": {"code": "QAR", "top": "B", "ar": "ريال قطري", "few": "ريالات قطرية", "many": "ريالاً قطرياً", "pl": "الريالات القطرية", "in_ar": "بالريال", "full_ar": "بالريال القطري", "dp": 1}};</script>
+<script src="../../assets/redesign/charts.js?v=93e21eae"></script>
 <script>
 (function () {
-  const C = Charts, F = C.F;
-  const PUB = [{"slug": "qa-aluminum", "path": "qa/aluminum", "name": "الألمنيوم", "companies": 1, "lede": "شركة واحدة تملك نصف مصهر. ويحدد السعر العالمي للألمنيوم ما يحققه إنتاجها."}, {"slug": "qa-mills", "path": "qa/mills", "name": "المطاحن", "companies": 1, "lede": "شركة مطاحن واحدة تعمل أيضاً في المخابز وتجارة الأغذية والمقاولات، ونصف أصولها ذهب وفضة وأسهم."}, {"slug": "qa-telecom", "path": "qa/telecom", "name": "الاتصالات", "companies": 2, "lede": "شركتان تتقاسمان السوق المحلية. تحقق الأكبر معظم إيراداتها خارج قطر، وتزيد الأصغر حصتها داخلها كل عام."}, {"slug": "qa-fuel-stations", "path": "qa/fuel-stations", "name": "تجزئة الوقود", "companies": 1, "lede": "شركة واحدة لها الحق الحصري في توزيع الوقود في قطر. ربحها من كل لتر قليل، ونحو نصف أصولها نقد وودائع وأسهم."}, {"slug": "qa-hospitals", "path": "qa/hospitals", "name": "المستشفيات", "companies": 1, "lede": "مستشفى واحد في الدوحة بسعة 250 سريراً وإيرادات مستقرة، وتوسعة قيد البناء لا تحقق دخلاً بعد."}, {"slug": "qa-grocery-retail", "path": "qa/grocery-retail", "name": "تجزئة البقالة", "companies": 1, "lede": "سلسلة متاجر واحدة في قطر ولها فروع قليلة في عُمان. وتكاد إيجارات المحال في مجمعاتها تحقق ربحاً يعادل ربح المتاجر."}, {"slug": "qa-packaged-food", "path": "qa/packaged-food", "name": "الأغذية المعلبة", "companies": 1, "lede": "شركة لحوم واحدة اعتمدت على دعم الدولة حتى عام 2021. وخسرت في كل عام بعده، وأصبحت ديونها تفوق أصولها."}, {"slug": "qa-ports-and-marine", "path": "qa/ports-and-marine", "name": "الموانئ والخدمات البحرية", "companies": 1, "lede": "مجموعة شحن وخدمات لوجستية واحدة، تحقق من الشركات التي تملك حصصاً فيها أكثر مما تحققه من سفنها."}, {"slug": "qa-logistics", "path": "qa/logistics", "name": "الخدمات اللوجستية", "companies": 1, "lede": "شركة مستودعات وشحن واحدة. أمضت أعواماً في بناء المجمعات اللوجستية، وينخفض ربحها كل عام منذ 2022."}, {"slug": "qa-medical-supplies", "path": "qa/medical-supplies", "name": "المستلزمات الطبية", "companies": 1, "lede": "شركة واحدة تصنع الحقن والإبر. كادت مبيعاتها تتوقف، وخُفضت قيمة معظم ديون عملائها، وأصبحت التزاماتها تفوق أصولها."}, {"slug": "qa-utilities", "path": "qa/utilities", "name": "المرافق", "companies": 1, "lede": "شركة واحدة تنتج معظم كهرباء قطر ومياهها. ويأتي نصف ربحها من محطات تملك جزءاً منها."}, {"slug": "qa-industrial-equipment", "path": "qa/industrial-equipment", "name": "المعدات الصناعية", "companies": 1, "lede": "مجموعة واحدة تورد المعدات لقطاع الطاقة. اشترت عام 2022 نشاطاً أكبر منها بكثير، ومعظم مبيعاتها لشركات الطاقة الحكومية."}, {"slug": "qa-capital-goods", "path": "qa/capital-goods", "name": "السلع الرأسمالية", "companies": 1, "lede": "مجموعة مصانع واحدة تنفق على بناء مشاريع جديدة أكثر مما تحققه. ويأتي معظم ربحها من مصانع تملك جزءاً منها."}, {"slug": "qa-facility-services", "path": "qa/facility-services", "name": "خدمات المرافق", "companies": 1, "lede": "شركة واحدة تدير مباني ومنشآت لجهات حكومية. لا تكاد تحتاج إلى رأس مال، وتعتمد على عدد قليل من العقود."}, {"slug": "qa-energy", "path": "qa/energy", "name": "الطاقة", "companies": 2, "lede": "شركتان تخدمان حقول الغاز والنفط. تملك الأولى سفن غاز بعقود طويلة جداً، وتشغل الثانية حفارات ومروحيات وشركة تأمين."}, {"slug": "qa-petrochemicals", "path": "qa/petrochemicals", "name": "البتروكيماويات", "companies": 2, "lede": "شركتان قابضتان تحول مصانعهما الغاز إلى أسمدة وبلاستيك وحديد. ويتبع الربح الأسعار العالمية، ولدى الشركتين نقد كثير."}, {"slug": "qa-cement", "path": "qa/cement", "name": "الأسمنت", "companies": 2, "lede": "شركتان للأسمنت انخفضت مبيعاتهما بأكثر من الثلث بعد عام 2022. ولدى الشركتين نقد كثير، وتعمل إحداهما أيضاً في تأجير السيارات والبناء والعقارات."}, {"slug": "qa-education", "path": "qa/education", "name": "التعليم", "companies": 2, "lede": "شركتان: تدير الأولى مدارس وكلية جامعية، وتعلّم الثانية قيادة السيارات ويأتي معظم ربحها من العقارات والأسهم والودائع."}, {"slug": "qa-dairy", "path": "qa/dairy", "name": "الألبان", "companies": 2, "lede": "شركتا ألبان: تربي بلدنا أبقارها وتبني مشروعاً في الجزائر، وتشتري داندي حليبها وبدأ تداول أسهمها في نوفمبر 2026."}, {"slug": "qa-it-services", "path": "qa/it-services", "name": "خدمات تقنية المعلومات", "companies": 3, "lede": "ثلاث شركات: مجموعة تجارية لديها ذراع كبيرة لتقنية المعلومات، ومالكة لمراكز بيانات، وشركة مقاولات تقنية توفر العمالة أيضاً."}, {"slug": "qa-commercial-real-estate", "path": "qa/commercial-real-estate", "name": "العقارات التجارية", "companies": 4, "lede": "أربع شركات تؤجر العقارات، واثنتان منها تشكلان معظم المجموع. تحقق نحو 3% سنوياً على رأس مالها، أي أقل من تكلفته، ويعادل دينها عشرة أعوام من EBITDA."}, {"slug": "qa-real-estate-development", "path": "qa/real-estate-development", "name": "التطوير العقاري", "companies": 1, "lede": "شركة واحدة تبني جزيرتي اللؤلؤة وجيوان وتبيع مساكنهما وتديرهما. تتبع الإيرادات عدد المساكن المسلّمة، والعائد أدنى بكثير من تكلفة رأس المال."}, {"slug": "qa-conventional-banks", "path": "qa/conventional-banks", "name": "البنوك التقليدية", "companies": 4, "lede": "أربعة بنوك، أحدها أكبر بكثير من البقية مجتمعة."}, {"slug": "qa-islamic-banks", "path": "qa/islamic-banks", "name": "البنوك الإسلامية", "companies": 4, "lede": "أربعة بنوك إسلامية، كبر اثنان منها بالاندماج."}, {"slug": "qa-insurance", "path": "qa/insurance", "name": "التأمين", "companies": 7, "lede": "سبع شركات تأمين، إحداها تعمل في الخارج أساساً وتحرك مجموع القطاع كله."}, {"slug": "qa-investment-holdings", "path": "qa/investment-holdings", "name": "الشركات القابضة الاستثمارية", "companies": 4, "lede": "أربع مجموعات تعمل في المقاولات والتجارة والعقارات والاستثمار، تحولت إحداها إلى شركة أخرى عام 2021."}, {"slug": "qa-capital-markets", "path": "qa/capital-markets", "name": "أسواق المال", "companies": 3, "lede": "بنك استثماري واحد يحقق معظم الدخل، وشركتا وساطة صغيرتان."}];
-  const QUEUE = [];
-  const AR = document.documentElement.lang === "ar", tr = (en, ar) => AR ? ar : en;
-  const NAMES = {"qamc": "قامكو", "zhcd": "زاد القابضة", "ords": "أوريدو", "vfqs": "فودافون قطر", "qfls": "وقود", "mcgs": "الرعاية الطبية", "mers": "الميرة", "wdam": "ودام", "qnns": "ملاحة", "gwcs": "الخليج للمخازن", "qgmd": "القطرية الألمانية", "qews": "نبراس للطاقة", "mhar": "المحار", "qimd": "الصناعات التحويلية", "mfms": "مساندة", "qgts": "ناقلات", "giss": "الخليج الدولية", "iqcd": "صناعات قطر", "mphc": "مسيعيد", "qigd": "المستثمرين القطريين", "qncd": "قطر الوطنية للأسمنت", "falh": "الفالح", "nlcs": "الإجارة القابضة", "bldn": "بلدنا", "dndy": "داندي", "mccs": "مجمع المناعي", "mkdm": "مقدام", "meza": "ميزة", "eres": "إزدان", "bres": "بروة", "mrds": "مزايا", "qcfs": "قطر للسينما", "udcd": "المتحدة للتنمية", "qnbk": "QNB", "cbqk": "البنك التجاري", "dhbk": "بنك الدوحة", "abqk": "البنك الأهلي", "qibk": "المصرف", "qiik": "الدولي الإسلامي", "mark": "بنك الريان", "dubk": "بنك دخان", "qati": "قطر للتأمين", "dohi": "الدوحة للتأمين", "qlmi": "كيو إل إم", "qgri": "العامة للتأمين", "akhi": "الخليج التكافلي", "qisi": "الإسلامية للتأمين", "bema": "بيمه", "ahcs": "أعمال", "igrd": "استثمار القابضة", "qois": "القطرية العمانية", "siis": "السلام العالمية", "qfbq": "بنك لشا", "dbis": "دلالة", "ihgs": "إنماء"};                       // company key -> Arabic name
-  const name = c => AR ? NAMES[c.key] : c.name;
-  const count = n => AR ? (n === 1 ? "شركة واحدة" : n === 2 ? "شركتان" : n + (n <= 10 ? " شركات" : " شركة"))
-    : `${n} ${n === 1 ? "company" : "companies"}`;
-  // The lines drawn: every company, or on a finance page those in its totals.
-  const shown = S => S.kind === "finance" ? S.companies.filter(c => S.span[c.key]) : S.companies;
-  const short = n => AR ? count(n) : `${n} ${n === 1 ? "co" : "cos"}`;
-
-  document.getElementById("pubs").innerHTML = PUB.map(p => {
-    const S = window.SECTORS[p.slug], E = S.entities, I = E.industry, L = S.years.length - 1;
-    return `<a class="featured" href="../${p.path}/">
-      <div class="ft">
-        <span class="pill on">${count(S.companies.length)}</span>
-        <h2>${p.name}</h2>
-        <p>${p.lede}</p>
-        <div class="fstats">
-          ${S.kind === "finance" ? `<div><b>${F.money(I.revenue[L], S.currency)}</b>${tr(S.rev_name[0] + " FY" + S.years[L], S.rev_name[1] + " " + S.years[L])}</div>
-          <div><b>${F.pct(I.roe[L])}</b>${tr("return on equity", "العائد على حقوق المساهمين")}</div>
-          <div><b>${F.pct(I.coe[L])}</b>${tr("cost of equity", "تكلفة حقوق المساهمين")}</div>` : `
-          <div><b>${F.money(I.revenue[L], S.currency)}</b>${tr("revenue FY" + S.years[L] + (S.totals ? ", schools only" : ""), "إيرادات " + S.years[L] + (S.totals ? "، للمدارس فقط" : ""))}</div>
-          <div><b>${F.pct(I.roic[L])}</b>${S.totals ? tr("schools' ROIC", "عائد شركتي المدارس") : tr("industry ROIC", "عائد القطاع")}</div>
-          <div><b>${F.pct(I.wacc[L])}</b>${tr("cost of capital", "تكلفة رأس المال")}</div>`}
-        </div>
-      </div>
-      <div class="fv"><p class="cap">${S.kind === "finance" ? tr(`Return on equity, ${S.years[1]} to ${S.years[L]}`, `العائد على حقوق المساهمين، من ${S.years[1]} إلى ${S.years[L]}`) : tr(`Return on invested capital, ${S.years[0]} to ${S.years[L]}`, `العائد على رأس المال المستثمر، من ${S.years[0]} إلى ${S.years[L]}`)}</p><div class="chart" id="spark-${p.slug}"></div>
-        <div class="legend">${shown(S).map(c => `<span><i style="background:${c.c}"></i>${name(c)}</span>`).join("")}</div></div>
-    </a>`;
-  }).join("");
-  PUB.forEach(p => {
-    const S = window.SECTORS[p.slug];
-    if (S.kind === "finance") {
-      const co = shown(S), cut = c => S.entities[c.key].roe.slice(1);
-      C.lines("#spark-" + p.slug, { years: S.years.slice(1), fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...co.flatMap(cut).filter(v => v != null)), height: 170, labW: 52, endFmt: F.pct0, series: co.map(c => ({ name: "", color: c.c, values: cut(c) })) });
-      return;
-    }
-    C.lines("#spark-" + p.slug, { years: S.years, fmt: F.pct, axisFmt: F.pct0, min: Math.min(0, ...S.entities.industry.roic.filter(v => v != null)), height: 170, labW: 52, endFmt: F.pct0,
-      series: S.companies.map(c => ({ name: "", color: c.c, values: S.entities[c.key].roic })) });
+  // Every industry in the country: name, companies as text, address where it is published.
+  const ALL = [{"name": "الطاقة", "find": "الطاقة", "n": "شركتان", "path": "qa/energy"}, {"name": "المرافق", "find": "المرافق", "n": "شركة واحدة", "path": "qa/utilities"}, {"name": "البتروكيماويات", "find": "البتروكيماويات", "n": "شركتان", "path": "qa/petrochemicals"}, {"name": "الأسمنت", "find": "الأسمنت", "n": "شركتان", "path": "qa/cement"}, {"name": "الألمنيوم", "find": "الألمنيوم", "n": "شركة واحدة", "path": "qa/aluminum"}, {"name": "تجزئة البقالة", "find": "تجزئة البقالة", "n": "شركة واحدة", "path": "qa/grocery-retail"}, {"name": "تجزئة الوقود", "find": "تجزئة الوقود", "n": "شركة واحدة", "path": "qa/fuel-stations"}, {"name": "البنوك التقليدية", "find": "البنوك التقليدية", "n": "4 شركات", "path": "qa/conventional-banks"}, {"name": "البنوك الإسلامية", "find": "البنوك الإسلامية", "n": "4 شركات", "path": "qa/islamic-banks"}, {"name": "التأمين", "find": "التأمين", "n": "7 شركات", "path": "qa/insurance"}, {"name": "أسواق المال", "find": "أسواق المال", "n": "3 شركات", "path": "qa/capital-markets"}, {"name": "الشركات القابضة الاستثمارية", "find": "الشركات القابضة الاستثمارية", "n": "4 شركات", "path": "qa/investment-holdings"}, {"name": "الموانئ والخدمات البحرية", "find": "الموانئ والخدمات البحرية", "n": "شركة واحدة", "path": "qa/ports-and-marine"}, {"name": "الخدمات اللوجستية", "find": "الخدمات اللوجستية", "n": "شركة واحدة", "path": "qa/logistics"}, {"name": "المطاحن", "find": "المطاحن", "n": "شركة واحدة", "path": "qa/mills"}, {"name": "الألبان", "find": "الألبان", "n": "شركتان", "path": "qa/dairy"}, {"name": "الأغذية المعلبة", "find": "الأغذية المعلبة", "n": "شركة واحدة", "path": "qa/packaged-food"}, {"name": "المعدات الصناعية", "find": "المعدات الصناعية", "n": "شركة واحدة", "path": "qa/industrial-equipment"}, {"name": "السلع الرأسمالية", "find": "السلع الرأسمالية", "n": "شركة واحدة", "path": "qa/capital-goods"}, {"name": "خدمات المرافق", "find": "خدمات المرافق", "n": "شركة واحدة", "path": "qa/facility-services"}, {"name": "العقارات التجارية", "find": "العقارات التجارية", "n": "4 شركات", "path": "qa/commercial-real-estate"}, {"name": "التطوير العقاري", "find": "التطوير العقاري", "n": "شركة واحدة", "path": "qa/real-estate-development"}, {"name": "المستشفيات", "find": "المستشفيات", "n": "شركة واحدة", "path": "qa/hospitals"}, {"name": "المستلزمات الطبية", "find": "المستلزمات الطبية", "n": "شركة واحدة", "path": "qa/medical-supplies"}, {"name": "التعليم", "find": "التعليم", "n": "شركتان", "path": "qa/education"}, {"name": "الاتصالات", "find": "الاتصالات", "n": "شركتان", "path": "qa/telecom"}, {"name": "خدمات تقنية المعلومات", "find": "خدمات تقنية المعلومات", "n": "3 شركات", "path": "qa/it-services"}];
+  const box = document.getElementById("q"), found = document.getElementById("found"), sectors = document.getElementById("sectors");
+  const card = i => i.path
+    ? `<a class="ind live" href="../${i.path}/"><span class="nm">${i.name}</span><span class="n">${i.n}</span></a>`
+    : `<div class="ind pending"><span class="nm">${i.name}</span><span class="n">${i.n}</span></div>`;
+  const group = (title, list) => list.length ? `<h2 class="grouph">${title} · ${list.length}</h2><div class="inds">${list.map(card).join("")}</div>` : "";
+  let hits = [];
+  function search() {
+    const q = box.value.trim().toLowerCase();
+    hits = q ? ALL.filter(i => i.find.toLowerCase().includes(q)) : [];
+    const live = hits.filter(i => i.path);
+    found.innerHTML = !q ? "" : hits.length ? group("منشور", live) + group("قيد الانتظار", hits.filter(i => !i.path)) : `<p class="subp">لا يوجد قطاع يطابق هذا البحث.</p>`;
+    found.hidden = !q;
+    sectors.hidden = !!q;
+  }
+  box.addEventListener("input", search);
+  // Enter opens the industry when only one published one is left.
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const live = hits.filter(i => i.path);
+    if (live.length === 1) location.href = `../${live[0].path}/`;
   });
 
-  const card = i => i.href
-    ? `<a class="ind live" href="${i.href}"><span class="nm">${i.name}</span><span class="n">${short(i.companies)}</span></a>`
-    : `<div class="ind pending"><span class="nm">${i.name}</span><span class="n">${short(i.companies)}</span></div>`;
-  function render(q) {
-    q = (q || "").trim().toLowerCase();
-    const f = x => !q || x.name.toLowerCase().includes(q);
-    const a = PUB.map(p => ({ name: p.name, companies: p.companies, href: "../" + p.path + "/" })).filter(f);
-    const b = QUEUE.filter(f);
-    document.getElementById("lists").innerHTML =
-      (a.length ? `<h3 class="grouph">منشور · ${a.length}</h3><div class="inds">${a.map(card).join("")}</div>` : "") +
-      (b.length ? `<h3 class="grouph">قيد الانتظار · ${b.length}</h3><div class="inds">${b.map(card).join("")}</div>` : "") +
-      (!a.length && !b.length ? `<p class="subp">لا يوجد قطاع يطابق هذا البحث.</p>` : "");
-  }
-  if (!QUEUE.length) document.getElementById("key").hidden = true;      // nothing left to tell apart
-  render();
-  document.getElementById("q").addEventListener("input", e => render(e.target.value));
+  // Revenue by year, the same chart on every card.
+  const F = Charts.F, tr = (en, ar) => document.documentElement.lang === "ar" ? ar : en;
+  [{"id": "energy-and-materials", "companies": 8, "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [20740.762, 22613.707, 32041.286, 37630.487, 29117.475, 30589.918, 34662.168]}, {"id": "consumer-and-retail", "companies": 2, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [26150.861, 25431.453, 16653.14, 22352.196, 32746.256, 30769.017, 30857.452, 28853.353]}, {"id": "financials", "companies": 22, "years": [2021, 2022, 2023, 2024, 2025], "values": [70732.14, 73503.88, 80717.78, 82341.19, 88136.26]}, {"id": "transport-and-logistics", "companies": 2, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [3434.541, 3490.892, 3336.837, 3946.897, 4620.502, 4229.22, 4150.954, 4460.554]}, {"id": "food-production", "companies": 4, "years": [2023, 2024, 2025], "values": [3220.652, 3299.405, 3090.285]}, {"id": "industrials-and-services", "companies": 3, "years": [2021, 2022, 2023, 2024, 2025], "values": [816.668, 1469.762, 1356.674, 1431.785, 1573.744]}, {"id": "real-estate", "companies": 5, "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [5132.092, 4850.917, 4248.989, 6960.372, 6393.789, 5369.58, 4938.467, 5848.031]}, {"id": "health-and-education", "companies": 4, "years": [2020, 2021, 2022, 2023, 2024, 2025], "values": [679.446, 674.797, 688.921, 667.758, 682.417, 656.6]}, {"id": "telecom-and-technology", "companies": 5, "years": [2019, 2020, 2021, 2022, 2023, 2024, 2025], "values": [44151.995, 43885.856, 37901.518, 31987.004, 32893.199, 31850.32, 34316.546]}].forEach(c => {
+    const v = c.values, L = v.length - 1, stat = (b, s) => `<div><b>${b}</b>${s}</div>`;
+    document.querySelector(`#${c.id} .fstats`).innerHTML = stat(F.money(v[L]), tr("revenue FY" + c.years[L], "إيرادات " + c.years[L])) + stat(F.spct(v[L] / v[L - 1] - 1), tr("on FY" + c.years[L - 1], "مقارنة بعام " + c.years[L - 1]))
+      + stat(F.int(c.companies), tr("listed " + (c.companies === 1 ? "company" : "companies"), c.companies === 1 ? "شركة مدرجة" : c.companies === 2 ? "شركتان مدرجتان" : c.companies <= 10 ? "شركات مدرجة" : "شركة مدرجة"));
+    Charts.bars("#chart-" + c.id, { years: c.years, values: v, color: "var(--ind-soft)", deep: "var(--ind)", height: 210,
+      label: F.b, tip: x => F.money(x), name: tr("Revenue", "الإيرادات"), aria: document.querySelector(`#${c.id} .cap`).textContent });
+  });
+  if (box.value) search();      // the browser put the last search back
 })();
 </script>
 </body>
