@@ -29,6 +29,9 @@
   const div = (a, b) => a.map((v, i) => (v == null || !b[i]) ? null : v / b[i]);
   const growth = a => a.map((v, i) => i && a[i - 1] ? v / a[i - 1] - 1 : null);
   const cagr = (a, i0 = 0, i1 = a.length - 1) => Math.pow(a[i1] / a[i0], 1 / (i1 - i0)) - 1;
+  // A row that starts late is drawn from its first filled year, never as zeros.
+  const since = a => Math.max(0, a.findIndex(v => v != null));
+  const scaled = (a, k) => a.map(v => v == null ? null : v / k);
   const neg = a => a.map(v => v == null ? null : -v);
   for (const k in E) {
     const e = E[k];
@@ -110,15 +113,14 @@
   C.split("#c-100", { rows: [{ label: tr("FY ", "عام ") + Y[P], parts: p24 }, { label: tr("FY ", "عام ") + Y[L], parts: p25 }] });
   $("l-100").innerHTML = p25.map(p => `<span><i style="background:${p.color}"></i>${p.name.replace("Depreciation and amortization", "D&amp;A").replace("Finance, other items, zakat and tax", "Finance, other, zakat").replace("التمويل وبنود أخرى والزكاة والضريبة", "التمويل والزكاة وأخرى")}</span>`).join("");
 
-  let arpuFalls = 0;
-  for (let i = L; i > 0 && I.arpu[i] < I.arpu[i - 1]; i--) arpuFalls++;
-  $("f-subs").innerHTML = tr(`Subscribers are up <b>${F.pct(I.subs[L] / I.subs[0] - 1, 0)}</b> since ${Y[0]}, to ${F.n(I.subs[L] / 1e6)}m. ` +
-    `Revenue per subscriber has fallen ${arpuFalls} years running, to SAR ${F.int(I.arpu[L])}.`,
-      `ارتفع عدد المشتركين <b>${F.pct(I.subs[L] / I.subs[0] - 1, 0)}</b> منذ ${Y[0]} إلى ${F.m(I.subs[L])}. أما الإيراد لكل مشترك فانخفض للعام ${["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع"][arpuFalls]} على التوالي، إلى ${F.int(I.arpu[L])} ريالاً.`);
+  const s0 = since(I.subs);
+  $("f-subs").innerHTML = tr(`Subscribers are up <b>${F.pct(I.subs[L] / I.subs[s0] - 1, 0)}</b> since ${Y[s0]}, to ${F.n(I.subs[L] / 1e6)}m. ` +
+    `Revenue per subscriber was SAR ${F.int(I.arpu[L])}, against ${F.int(I.arpu[P])} in ${Y[P]}.`,
+      `ارتفع عدد المشتركين <b>${F.pct(I.subs[L] / I.subs[s0] - 1, 0)}</b> منذ ${Y[s0]} إلى ${F.m(I.subs[L])}. وبلغ الإيراد لكل مشترك ${F.int(I.arpu[L])} ريالاً، مقابل ${F.int(I.arpu[P])} في ${Y[P]}.`);
   C.bars("#c-subs", {
-    years: Y, values: I.subs.map(v => v / 1e6), color: IND.soft, deep: IND.c, name: tr("Subscribers", "المشتركون"),
+    years: Y.slice(s0), values: scaled(I.subs, 1e6).slice(s0), color: IND.soft, deep: IND.c, name: tr("Subscribers", "المشتركون"),
     label: v => F.n(v), tip: v => F.m(v * 1e6),
-    strips: [{ name: tr("Retail revenue per subscriber, SAR", "إيراد التجزئة لكل مشترك، بالريال"), values: I.arpu, fmt: v => F.n(v, 0), color: (v) => "var(--ink-2)" }],
+    strips: [{ name: tr("Retail revenue per subscriber, SAR", "إيراد التجزئة لكل مشترك، بالريال"), values: I.arpu.slice(s0), fmt: v => F.n(v, 0), color: (v) => "var(--ink-2)" }],
   });
 
   const spread = I.roic.map((r, i) => r - I.wacc[i]);
@@ -161,13 +163,12 @@
     strips: [{ name: tr("ROIC", "العائد"), values: I.roic, fmt: v => F.pct(v), color: () => "var(--ind)" }],
   });
 
-  $("f-5g").innerHTML = tr(`From ${F.int(I.g5_sites[0])} sites in ${Y[0]} to <b>${F.n(I.g5_sites[L] / 1000)}k</b>. ` +
-    `5G now reaches ${F.pct(I.g5_cov[L], 0)} of the population; 4G reaches ${F.pct(I.g4_cov[L], 0)}.`,
-      `من ${F.int(I.g5_sites[0])} موقع في ${Y[0]} إلى <b>${F.n(I.g5_sites[L] / 1000)} ألف</b> موقع. تصل شبكة الجيل الخامس اليوم إلى ${F.pct(I.g5_cov[L], 0)} من السكان، والجيل الرابع إلى ${F.pct(I.g4_cov[L], 0)}.`);
+  const k5 = since(I.g5_cov);
+  $("f-5g").innerHTML = tr(`5G reached <b>${F.pct(I.g5_cov[L], 0)}</b> of the population in ${Y[L]}, from ${F.pct(I.g5_cov[k5], 0)} in ${Y[k5]}.`,
+      `وصلت شبكة الجيل الخامس إلى <b>${F.pct(I.g5_cov[L], 0)}</b> من السكان في ${Y[L]}، مقابل ${F.pct(I.g5_cov[k5], 0)} في ${Y[k5]}.`);
   C.bars("#c-5g", {
-    years: Y, values: I.g5_sites.map(v => v / 1000), color: IND.soft, deep: IND.c, name: tr("5G sites", "مواقع الجيل الخامس"),
-    label: v => F.n(v, 1), tip: v => F.n(v, 1) + tr("k sites", " ألف موقع"),
-    strips: [{ name: tr("5G coverage", "تغطية الجيل الخامس"), values: I.g5_cov, fmt: v => F.pct(v, 0), color: () => "var(--ind)" }],
+    years: Y.slice(k5), values: I.g5_cov.slice(k5), color: IND.soft, deep: IND.c, name: tr("5G coverage", "تغطية الجيل الخامس"),
+    label: v => F.pct(v, 0), tip: v => F.pct(v),
   });
 
   $("f-cap").innerHTML = tr(`Debt is <b>${F.pct(I.debtshare[L], 0)}</b> of book capital, close to where it was in ${Y[0]}, ` +
@@ -179,28 +180,26 @@
     label: (v, s) => F.pct(s, 0), tip: (v, s) => F.sarFull(v) + (s < 1 ? ` (${F.pct(s, 0)})` : ""),
   });
 
-  const G0 = E["7040-go"].revenue.findIndex(v => v != null);   // Etihad GO's first year here
-  const like = (I.revenue[G0] - E["7040-go"].revenue[G0]) / I.revenue[G0 - 1] - 1;
   const discont = I.np_total[P] - I.np[P];
   const otherDrop = I.other_exp[P] - I.other_exp[L];
-  $("know").innerHTML = tr(`<b>Three things to know first.</b> Net profit here is from continuing operations. ` +
+  $("know").innerHTML = tr(`<b>Four things to know first.</b> Net profit here is from continuing operations. ` +
     `FY${Y[P]} reported profit of SAR ${bn(I.np_total[P])}B includes SAR ${bn(discont)}B from discontinued operations at stc, left out so the years compare. ` +
     `Profit rose ${F.pct(I.np[L] / I.np[P] - 1)} mostly because other expenses fell by SAR ${bn(otherDrop)}B, not because the operating business improved: EBITDA rose ${F.pct(I.ebitda[L] / I.ebitda[P] - 1)}. ` +
-    `Etihad GO is in the totals from ${Y[G0]}, so growth that year reads ${F.pct(I.g[G0])}; without it, ${F.pct(like)}.`,
-      `<b>ثلاثة أمور ينبغي معرفتها أولاً.</b> صافي الربح هنا من العمليات المستمرة. يشمل الربح المعلن لعام ${Y[P]}، البالغ ${F.sar(I.np_total[P])} ريال، مبلغ ${F.sar(discont)} ريال من عمليات متوقفة لدى stc، وقد استُبعد لتصح المقارنة بين الأعوام. وارتفع الربح ${F.pct(I.np[L] / I.np[P] - 1)} لأن المصروفات الأخرى انخفضت ${F.sar(otherDrop)} ريال في المقام الأول، لا لأن النشاط التشغيلي تحسن: فقد ارتفعت EBITDA بنسبة ${F.pct(I.ebitda[L] / I.ebitda[P] - 1)} فقط. وتدخل قو للاتصالات في المجموع منذ ${Y[G0]}، فيظهر النمو في ذلك العام ${F.pct(I.g[G0])}، ومن دونها ${F.pct(like)}.`);
+    `Operating figures such as subscribers are added up only for years in which all three mobile operators published them. Telecom revenue is never added up across countries here: Zain KSA is also inside the Zain group in Kuwait, so the same business would count twice.`,
+      `<b>أربعة أمور ينبغي معرفتها أولاً.</b> صافي الربح هنا من العمليات المستمرة. يشمل الربح المعلن لعام ${Y[P]}، البالغ ${F.sar(I.np_total[P])} ريال، مبلغ ${F.sar(discont)} ريال من عمليات متوقفة لدى stc، وقد استُبعد لتصح المقارنة بين الأعوام. وارتفع الربح ${F.pct(I.np[L] / I.np[P] - 1)} لأن المصروفات الأخرى انخفضت ${F.sar(otherDrop)} ريال في المقام الأول، لا لأن النشاط التشغيلي تحسن: فقد ارتفعت EBITDA بنسبة ${F.pct(I.ebitda[L] / I.ebitda[P] - 1)} فقط. ولا تُجمع الأرقام التشغيلية، مثل عدد المشتركين، إلا في الأعوام التي نشرها فيها مشغلو الجوال الثلاثة. ولا تُجمع إيرادات الاتصالات بين الدول هنا، فزين السعودية محتسبة أيضاً ضمن مجموعة زين في الكويت، وسيُحتسب العمل نفسه مرتين.`);
 
   const takes = tr([
     ["good", "Returns are steady", `ROIC sat between ${F.pct(Math.min(...I.roic))} and ${F.pct(Math.max(...I.roic))} every year since ${Y[0]}, always above the cost of capital.`],
     ["good", "Light balance sheet", `Debt is ${F.pct(I.debtshare[L], 0)} of book capital and interest is covered ${F.n(I.int_cover[L], 0)} times.`],
-    ["good", "The network is mostly built", `5G reaches ${F.pct(I.g5_cov[L], 0)} of the population, and capex is ${F.pct(I.capex_rev[L], 0)} of revenue against ${F.pct(maxCx, 0)} at the peak.`],
-    ["bad", "Growth slowed", `Revenue grew ${F.pct(I.g[L])} in ${Y[L]}, the slowest year since ${Y[0]}, while revenue per subscriber fell again.`],
+    ["good", "Spending is below its peak", `Capex is ${F.pct(I.capex_rev[L], 0)} of revenue, against ${F.pct(maxCx, 0)} in ${Y[I.capex_rev.indexOf(maxCx)]}.`],
+    ["bad", "Growth slowed", `Revenue grew ${F.pct(I.g[L])} in ${Y[L]}, the slowest year since ${Y[0]}.`],
     ["bad", "Payouts outran cash", `Dividends paid were ${F.n(I.divs[L] / I.fcf[L], 1)} times free cash flow. That cannot repeat without debt or asset sales.`],
     ["bad", "Margins drift lower", `EBITDA margin fell from ${F.pct(I.em[0])} to ${F.pct(I.em[L])} as low-margin device sales grew.`],
   ], [
     ["good", "العوائد مستقرة", `بقي العائد على رأس المال بين ${F.pct(Math.min(...I.roic))} و${F.pct(Math.max(...I.roic))} كل عام منذ ${Y[0]}، وكان دائماً أعلى من تكلفة رأس المال.`],
     ["good", "ميزانية خفيفة الدين", `يشكل الدين ${F.pct(I.debtshare[L], 0)} من رأس المال الدفتري، وتغطي EBITDA الفوائد ${F.n(I.int_cover[L], 0)} مرة.`],
-    ["good", "معظم الشبكة قد بُني", `تصل شبكة الجيل الخامس إلى ${F.pct(I.g5_cov[L], 0)} من السكان، ويعادل الإنفاق الرأسمالي ${F.pct(I.capex_rev[L], 0)} من الإيرادات مقابل ${F.pct(maxCx, 0)} في الذروة.`],
-    ["bad", "النمو تباطأ", `نمت الإيرادات ${F.pct(I.g[L])} في ${Y[L]}، وهو أبطأ عام منذ ${Y[0]}، وانخفض الإيراد لكل مشترك مجدداً.`],
+    ["good", "الإنفاق أدنى من ذروته", `يعادل الإنفاق الرأسمالي ${F.pct(I.capex_rev[L], 0)} من الإيرادات، مقابل ${F.pct(maxCx, 0)} في ${Y[I.capex_rev.indexOf(maxCx)]}.`],
+    ["bad", "النمو تباطأ", `نمت الإيرادات ${F.pct(I.g[L])} في ${Y[L]}، وهو أبطأ عام منذ ${Y[0]}.`],
     ["bad", "التوزيعات تجاوزت النقد", `بلغت التوزيعات المدفوعة ${F.n(I.divs[L] / I.fcf[L], 1)} ضعف التدفق النقدي الحر. ولا يمكن تكرار ذلك من دون دين أو بيع أصول.`],
     ["bad", "الهوامش تنخفض تدريجياً", `انخفض هامش EBITDA من ${F.pct(I.em[0])} إلى ${F.pct(I.em[L])} مع نمو مبيعات الأجهزة منخفضة الهامش.`],
   ]);
@@ -226,8 +225,8 @@
 
   const shares = CO.map(c => E[c.key].revenue.map((v, i) => v == null ? null : v / I.revenue[i]));
   const up = CO.map((c, k) => ({ n: c.name, d: shares[k][L] - shares[k].find(v => v != null) })).filter(x => x.d > 0.0005);
-  $("f-share").innerHTML = tr(`stc takes <b>${F.pct(shares[0][L], 0)}</b> of revenue. The ones to gain share are ${up.map(x => `${x.n}, ${F.pts(x.d)}`).join(", and ")}${G0 ? ` since ${Y[G0]}` : ""}.`,
-      `تستحوذ stc على <b>${F.pct(shares[0][L], 0)}</b> من الإيرادات. وزادت حصة ${up.map(x => `${x.n} ${F.pts(x.d)}`).join(" وحصة ")}${G0 ? ` منذ ${Y[G0]}` : ""}.`);
+  $("f-share").innerHTML = tr(`stc takes <b>${F.pct(shares[0][L], 0)}</b> of revenue. The ones to gain share are ${up.map(x => `${x.n}, ${F.pts(x.d)}`).join(", and ")} since ${Y[0]}.`,
+      `تستحوذ stc على <b>${F.pct(shares[0][L], 0)}</b> من الإيرادات. وزادت حصة ${up.map(x => `${x.n} ${F.pts(x.d)}`).join(" وحصة ")} منذ ${Y[0]}.`);
   C.stack("#c-share", {
     years: Y, percent: true, height: 260,
     series: CO.map(c => ({ name: c.name, color: c.c, values: E[c.key].revenue })),
@@ -321,6 +320,7 @@
     const parts = service
       ? [{ name: tr("Data and internet", "البيانات والإنترنت"), values: e.data_rev }, { name: tr("Voice and interconnection", "الصوت والربط البيني"), values: e.voice_rev }, { name: tr("Consulting and software", "الاستشارات والبرمجيات"), values: e.soft_rev }]
       : [{ name: tr("Retail", "الأفراد"), values: e.retail }, { name: tr("Enterprise", "الأعمال"), values: e.enterprise }, { name: tr("Wholesale", "الجملة"), values: e.wholesale }];
+    const gross = key === "7030-zain";   // its three lines add up to more than revenue, so amounts, never shares
     body.innerHTML = `
       <div class="cohead"><div><h3>${c.full}</h3>
         <div class="meta"><b>${c.ticker}</b> · ${tr("Listed", "أُدرجت في")} ${c.listed} · ${F.pct(shareL, shareL < 0.05 ? 1 : 0)} ${tr("of industry revenue", "من إيرادات القطاع")} · ${tr("market value", "القيمة السوقية")} ${F.sarFull(e.mcap[L])}</div></div></div>
@@ -336,7 +336,7 @@
           <p class="note">${tr("Shaded green where ROIC beats WACC (dashed), red where it falls short.", "المساحة الملونة حيث يتجاوز العائد التكلفة (الخط المتقطع)، والحمراء حيث يقل عنها.")}</p></div>
         <div data-slot="roic"></div>
         <div class="card"><h3>${service ? tr("Revenue by service", "الإيرادات بحسب الخدمة") : tr("Revenue by customer", "الإيرادات بحسب العميل")}</h3><p class="find" id="cf-seg"></p><div class="chart" id="cc-seg"></div>
-          <div class="legend"><span><i style="background:${c.deep}"></i>${parts[0].name}</span><span><i style="background:${c.c}"></i>${parts[1].name}</span><span><i style="background:${c.soft}"></i>${parts[2].name}</span></div></div>
+          ${gross ? `<p class="note">${tr("SAR billions, before sales between group units are removed.", "بمليارات الريالات، قبل استبعاد المبيعات بين وحدات المجموعة.")}</p>` : ""}<div class="legend"><span><i style="background:${c.deep}"></i>${parts[0].name}</span><span><i style="background:${c.c}"></i>${parts[1].name}</span><span><i style="background:${c.soft}"></i>${parts[2].name}</span></div></div>
         <div data-slot="seg"></div>
         ${service ? "" : `<div class="card"><h3>${tr("Subscribers and what they pay", "المشتركون وما يدفعونه")}</h3><p class="find" id="cf-subs"></p><div class="chart" id="cc-subs"></div>
           <p class="note">${tr("Mobile subscribers, millions. Line under the years is retail revenue per subscriber, SAR.", "مشتركو الجوال بالملايين. السطر أسفل الأعوام هو إيراد التجزئة لكل مشترك بالريال.")}</p></div>
@@ -377,21 +377,25 @@
       series: [{ name: tr("ROIC", "العائد"), color: c.c, values: e.roic, width: 2.5 }, { name: tr("WACC", "التكلفة"), color: "#6f878c", values: e.wacc, width: 2, dash: "5 4" }],
       extraTip: i => [{ k: tr("Spread", "الفارق"), v: e.wacc[i] == null ? "-" : F.pts(e.roic[i] - e.wacc[i]) }] });
 
+    const s0 = since(parts[0].values), SY = Y.slice(s0), sp3 = parts.map((p, k) => ({ ...p, values: p.values.slice(s0), color: [c.deep, c.c, c.soft][k] }));
     const segT = i => parts.reduce((t, p) => t + (p.values[i] || 0), 0), sh = (k, i) => F.pct(parts[k].values[i] / segT(i), 0);
     $("cf-seg").innerHTML = service
-      ? tr(`Data and internet brought in <b>${sh(0, L)}</b> of revenue. Voice and interconnection went from ${sh(1, 0)} in ${Y[0]} to ${sh(1, L)}.`,
-        `حققت البيانات والإنترنت <b>${sh(0, L)}</b> من الإيرادات. وانتقلت حصة الصوت والربط البيني من ${sh(1, 0)} في ${Y[0]} إلى ${sh(1, L)}.`)
-      : tr(`Retail is <b>${sh(0, L)}</b> of reported segment revenue. Enterprise went from ${sh(1, 0)} to ${sh(1, L)}.`,
-        `يشكل قطاع الأفراد <b>${sh(0, L)}</b> من إيرادات القطاعات المعلنة. وانتقلت حصة قطاع الأعمال من ${sh(1, 0)} إلى ${sh(1, L)}.`);
-    C.stack("#cc-seg", { years: Y, percent: true,
-      series: parts.map((p, k) => ({ ...p, color: [c.deep, c.c, c.soft][k] })),
+      ? tr(`Data and internet brought in <b>${sh(0, L)}</b> of revenue. Voice and interconnection went from ${sh(1, s0)} in ${Y[s0]} to ${sh(1, L)}.`,
+        `حققت البيانات والإنترنت <b>${sh(0, L)}</b> من الإيرادات. وانتقلت حصة الصوت والربط البيني من ${sh(1, s0)} في ${Y[s0]} إلى ${sh(1, L)}.`)
+      : gross ? tr(`Retail brought in <b>${F.money(e.retail[L])}</b> in ${Y[L]}, against ${F.money(e.retail[s0])} in ${Y[s0]}.`,
+        `حقق قطاع الأفراد <b>${F.money(e.retail[L])}</b> في ${Y[L]}، مقابل ${F.money(e.retail[s0])} في ${Y[s0]}.`)
+      : tr(`Retail is <b>${sh(0, L)}</b> of reported segment revenue. Enterprise went from ${sh(1, s0)} in ${Y[s0]} to ${sh(1, L)}.`,
+        `يشكل قطاع الأفراد <b>${sh(0, L)}</b> من إيرادات القطاعات المعلنة. وانتقلت حصة قطاع الأعمال من ${sh(1, s0)} في ${Y[s0]} إلى ${sh(1, L)}.`);
+    if (gross) C.grouped("#cc-seg", { years: SY, fmt: v => F.sarFull(v), labelAll: true, label: v => F.b(v), series: sp3 });
+    else C.stack("#cc-seg", { years: SY, percent: true, series: sp3,
       label: (v, s) => F.n(s * 100, 0), tip: (v, s) => F.pct(s, 0) + " · " + F.sarFull(v) });
 
     if (!service) {
     $("cf-subs").innerHTML = tr(`<b>${F.n(e.subs[L] / 1e6)}m</b> subscribers, ${F.spct(e.subs[L] / e.subs[P] - 1)} on the year. Each paid SAR ${F.int(e.arpu[L])} in retail revenue, ${F.spct(e.arpu[L] / e.arpu[P] - 1)}.`,
       `<b>${F.m(e.subs[L])}</b> مشترك، بتغير ${F.spct(e.subs[L] / e.subs[P] - 1)} خلال العام. وبلغ إيراد التجزئة من كل مشترك ${F.int(e.arpu[L])} ريالاً، بتغير ${F.spct(e.arpu[L] / e.arpu[P] - 1)}.`);
-    C.bars("#cc-subs", { years: Y, values: e.subs.map(v => v / 1e6), ...gk, name: tr("Subscribers", "المشتركون"), label: v => F.n(v), tip: v => F.m(v * 1e6),
-      strips: [{ name: tr("Retail revenue per subscriber, SAR", "إيراد التجزئة لكل مشترك، بالريال"), values: e.arpu, fmt: v => F.n(v, 0), color: () => "var(--ink-2)" }] });
+    const b0 = since(e.subs);
+    C.bars("#cc-subs", { years: Y.slice(b0), values: scaled(e.subs, 1e6).slice(b0), ...gk, name: tr("Subscribers", "المشتركون"), label: v => F.n(v), tip: v => F.m(v * 1e6),
+      strips: [{ name: tr("Retail revenue per subscriber, SAR", "إيراد التجزئة لكل مشترك، بالريال"), values: e.arpu.slice(b0), fmt: v => F.n(v, 0), color: () => "var(--ink-2)" }] });
     }
 
     const cum = (a) => a.reduce((x, y) => x + (y || 0), 0);

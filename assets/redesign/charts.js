@@ -40,7 +40,7 @@
     sarFull(m) { return F.money(m); },
     b(m) { return F.amt(m); },                // the page's unit, not printed
     pct(v, dp = 1) { return v == null ? NA : iso(F.n(v * 100, dp) + "%"); },
-    pct0(v) { return F.pct(v, 0); },
+    pct0(v) { return F.pct(v != null && Math.abs(v) < 0.005 ? 0 : v, 0); },      // never "-0%"; a blank stays a blank
     spct(v, dp = 1) { if (v == null) return NA; const r = +(v * 100).toFixed(dp); return iso(r === 0 ? F.n(0, dp) + "%" : (r > 0 ? "+" : "") + F.n(r, dp) + "%"); },
     pts(d, dp = 1) { const r = +(d * 100).toFixed(dp); return iso(r === 0 ? F.n(0, dp) : (r > 0 ? "+" : "") + F.n(r, dp)) + PTS; },
     x(v) { return v == null ? NA : iso(F.n(v, 1) + "x"); },
@@ -195,13 +195,62 @@
         });
       });
       el("line", { x1: pl, x2: W - pr, y1: y(0), y2: y(0), class: "base" }, svg);
-      strips.forEach((s, k) => {
-        if (s.caption === false) return;
-      });
+      breaks(svg, o, i => pl + bw * i, pt - 14, H - pb);
       if (strips.length) {
         const cap = strips.map(s => s.name).join(" · ");
         el("text", { x: W / 2, y: H - 4, "text-anchor": "middle", class: "ax", style: "font-size:11px" }, svg, cap);
       }
+    });
+  }
+
+  // A dashed line before a year whose figures are not on the same basis as the
+  // year before it (new accounting rules, or a different group).  o.breaks: [year]
+  function breaks(svg, o, x, y1, y2) {
+    (o.breaks || []).forEach(b => {
+      const i = o.years.indexOf(b);
+      if (i > 0) el("line", { x1: x(i), x2: x(i), y1, y2, style: "stroke:var(--ink-3);stroke-width:1.5", "stroke-dasharray": "5 4" }, svg);
+    });
+  }
+
+  // ---------- 1b. Stacked columns that can go below zero ----------
+  // o: {years, series:[{name,color,values}], label(v), tip(v), totals:[v], totalLabel(v), breaks, height}
+  function signed(host, o) {
+    mount(host, (node, W) => {
+      const H = o.height || 270, pl = 8, pr = 8, pt = 24, n = o.years.length, bw = (W - pl - pr) / n;
+      const at = o.years.map((_, i) => o.series.map(s => s.values[i] || 0));
+      const up = at.map(a => a.reduce((p, v) => p + Math.max(0, v), 0)), dn = at.map(a => a.reduce((p, v) => p + Math.min(0, v), 0));
+      const neg = Math.min(0, ...dn), pb = 26 + (neg < 0 ? 4 : 0);
+      const svg = svgRoot(node, W, H, o.aria);
+      const max = niceMax(Math.max(...up) * 1.04), min = neg < 0 ? neg * 1.06 : 0;
+      const y = v => pt + (H - pt - pb) * (1 - (v - min) / (max - min));
+      ticks(min, max, 3).forEach(t => { if (t) el("line", { x1: pl, x2: W - pr, y1: y(t), y2: y(t), class: "gl" }, svg); });
+      const w = Math.min(50, bw * 0.66);
+      o.years.forEach((yr, i) => {
+        const cx = pl + bw * i + bw / 2, g = el("g", { class: "mk" }, svg);
+        let a = 0, b = 0;
+        at[i].forEach((v, k) => {
+          if (!v) return;
+          const y0 = v > 0 ? y(a) : y(b + v), y1 = v > 0 ? y(a + v) : y(b), c = o.series[k].color;
+          if (v > 0) a += v; else b += v;
+          el("rect", { x: cx - w / 2, y: Math.min(y0, y1) + 0.5, width: w, height: Math.max(0.8, Math.abs(y0 - y1) - 1), rx: 1.5, fill: c }, g);
+          const t = o.label(v);
+          if (Math.abs(y0 - y1) >= 16) {
+            const n = el("text", { x: cx, y: (y0 + y1) / 2 + 4, "text-anchor": "middle", class: onFill(c) + " sm" }, g, t);
+            if (n.getComputedTextLength() > w - 2) n.style.fontSize = "9.5px";
+          }
+        });
+        if (o.totalLabel && o.totals[i] != null) el("text", { x: cx, y: y(a) - 6, "text-anchor": "middle", class: "lb sm" }, g, o.totalLabel(o.totals[i]));
+        el("text", { x: cx, y: H - 9, "text-anchor": "middle", class: "ax" }, svg, yr);
+        const hit = el("rect", { x: pl + bw * i, y: pt - 10, width: bw, height: H - pt - pb + 10, class: "hit" }, svg);
+        hit.addEventListener("mousemove", ev => {
+          hl(svg, [g]);
+          const rows = o.series.map(s => ({ k: s.name, c: s.color, none: s.values[i] == null, v: (o.tip || o.label)(s.values[i]) })).filter(r => !r.none);
+          if (o.totals && o.totals[i] != null) rows.push({ k: o.totalName || (AR ? "المجموع" : "Total"), v: (o.tip || o.totalLabel)(o.totals[i]) });
+          showTip(ev, yr, rows);
+        });
+      });
+      el("line", { x1: pl, x2: W - pr, y1: y(0), y2: y(0), class: "base" }, svg);
+      breaks(svg, o, i => pl + bw * i, pt - 14, H - pb);
     });
   }
 
@@ -248,6 +297,7 @@
         });
       });
       el("line", { x1: pl, x2: W - pr, y1: y(0), y2: y(0), class: "base" }, svg);
+      breaks(svg, o, i => pl + bw * i, pt - 14, H - pb);
     });
   }
 
@@ -298,6 +348,7 @@
           }
         }
       }
+      breaks(svg, o, i => (x(i - 1) + x(i)) / 2, pt - 6, H - pb);
       const groups = o.series.map(s => {
         const g = el("g", { class: "mk" }, svg);
         let d = "", started = false;
@@ -382,6 +433,7 @@
         });
       });
       el("line", { x1: pl, x2: W - pr, y1: y(0), y2: y(0), class: "base" }, svg);
+      breaks(svg, o, i => pl + bw * i, pt - 14, H - pb);
     });
   }
 
@@ -495,5 +547,5 @@
     });
   }
 
-  window.Charts = { F, bars, stack, lines, grouped, split, dumbbell, rank, showTip, hideTip };
+  window.Charts = { signed, F, bars, stack, lines, grouped, split, dumbbell, rank, showTip, hideTip };
 })();
