@@ -272,7 +272,7 @@
         let acc = 0;
         const segs = o.series.map(s => s.values[i] || 0);
         const T = o.percent ? tot[i] : 1;
-        segs.forEach((v, k) => {
+        (tot[i] ? segs : []).forEach((v, k) => {
           const share = v / tot[i];
           const val = o.percent ? share : v;
           const y0 = y(acc), y1 = y(acc + val);
@@ -320,7 +320,7 @@
       const tk = ticks(min, max, 4);
       min = Math.min(min, tk[0]); max = Math.max(max, tk[tk.length - 1]);
       const n = o.years.length, iw = W - pl - pr;
-      const x = i => pl + iw * (i / (n - 1));
+      const x = i => pl + iw * (n > 1 ? i / (n - 1) : 0.5);
       const y = v => pt + (H - pt - pb) * (1 - (v - min) / (max - min));
       const af = o.axisFmt || o.fmt || F.n;
       tk.forEach(t => {

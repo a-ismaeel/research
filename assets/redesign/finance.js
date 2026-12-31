@@ -14,9 +14,9 @@
   const inT = (c, y = Y[L]) => S.span[c.key] && S.span[c.key][0] <= y && y <= S.span[c.key][1];
   const OUT = CO.filter(c => !inT(c));
   const listOf = a => AR ? a.join(" و") : a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-  const num = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n;
+  const num = n => ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
   const yearsAr = n => ["", "عام واحد", "عامان", "ثلاثة أعوام", "أربعة أعوام", "خمسة أعوام", "ستة أعوام", "سبعة أعوام", "ثمانية أعوام"][n];
-  const countAr = n => ["", "شركة واحدة", "شركتان", "ثلاث شركات", "أربع شركات", "خمس شركات", "ست شركات", "سبع شركات"][n];
+  const countAr = n => ["", "شركة واحدة", "شركتان", "ثلاث شركات", "أربع شركات", "خمس شركات", "ست شركات", "سبع شركات", "ثماني شركات", "تسع شركات", "عشر شركات"][n] || `${n} ${n % 100 >= 11 || n % 100 === 0 ? "شركة" : "شركات"}`;
 
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (h, t, k) => "#" + hex(h).map((v, i) => Math.round(v + (hex(t)[i] - v) * k).toString(16).padStart(2, "0")).join("");
@@ -102,7 +102,7 @@
         : tr(`<b>${F.n(at(k, n), 0)}</b> of each 100 was left as profit in ${ys[n]}, against ${F.n(at(k, ix[0]), 0)} in ${ys[ix[0]]}.`, `بقي <b>${F.n(at(k, n), 0)}</b> من كل 100 ربحاً في ${ys[n]}، مقابل ${F.n(at(k, ix[0]), 0)} في ${ys[ix[0]]}.`);
       return;
     }
-    const neg = d.type === "signed" || split100(e, d), n = ix0[ix0.length - 1], sum = i => on.reduce((a, [k]) => a + (e[k][i] || 0), 0);
+    const neg = d.type === "signed" || split100(e, d), sum = i => on.reduce((a, [k]) => a + (e[k][i] || 0), 0), n = [...ix0].reverse().find(i => on.some(([k]) => e[k][i])) ?? ix0[ix0.length - 1];
     // The largest part that has a name of its own: "other" is not an answer.
     const vals = on.map(([k]) => e[k][n] || 0), own = on.map(([, q]) => !/^(Other|Everything)/.test(q[0])), j = vals.indexOf(Math.max(...vals.filter((_, i) => own[i]))), [, nm] = on[j];
     if (neg) {
@@ -173,7 +173,7 @@
   secs.forEach(([, ks]) => ks.forEach(k => draw(k, "industry", k, I, IND)));
 
   const cnt = S.know.length;
-  $("know").innerHTML = `<b>${tr(num(cnt)[0].toUpperCase() + num(cnt).slice(1) + (cnt > 1 ? " things" : " thing") + " to know first.", ["", "أمر واحد ينبغي معرفته", "أمران ينبغي معرفتهما", "ثلاثة أمور ينبغي معرفتها", "أربعة أمور ينبغي معرفتها", "خمسة أمور ينبغي معرفتها", "ستة أمور ينبغي معرفتها", "سبعة أمور ينبغي معرفتها"][cnt] + " أولاً.")}</b> ${S.know.map(T).join(" ")}`;
+  $("know").innerHTML = `<b>${tr(num(cnt)[0].toUpperCase() + num(cnt).slice(1) + (cnt > 1 ? " things" : " thing") + " to know first.", ["", "أمر واحد ينبغي معرفته", "أمران ينبغي معرفتهما", "ثلاثة أمور ينبغي معرفتها", "أربعة أمور ينبغي معرفتها", "خمسة أمور ينبغي معرفتها", "ستة أمور ينبغي معرفتها", "سبعة أمور ينبغي معرفتها", "ثمانية أمور ينبغي معرفتها", "تسعة أمور ينبغي معرفتها", "عشرة أمور ينبغي معرفتها"][cnt] + " أولاً.")}</b> ${S.know.map(T).join(" ")}`;
   const tk = [];
   S.takes.forEach(([k, dir, up, dn]) => {
     if (k === "roe-coe") {
